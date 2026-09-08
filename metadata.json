@@ -1,0 +1,6 @@
+{
+  "name": "VeriMerge",
+  "description": "Intelligent enterprise data reconciliation platform that detects duplicate and conflicting records, calculates confidence scores, and generates verifiable Golden Records with complete evidence provenance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
