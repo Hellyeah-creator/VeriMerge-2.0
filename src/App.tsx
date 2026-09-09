@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -14,14 +14,27 @@ import DeveloperApiSection from './components/DeveloperApiSection';
 import Footer from './components/Footer';
 import AuthModal, { AuthTab } from './components/AuthModal';
 import LoginPage from './components/LoginPage';
-import { LogIn, LayoutDashboard, UserCheck } from 'lucide-react';
+import { 
+  LogIn, 
+  LayoutDashboard, 
+  UserCheck, 
+  LogOut, 
+  Sun, 
+  Moon, 
+  Layers, 
+  ArrowRight,
+  Globe,
+  ShieldCheck,
+  Activity
+} from 'lucide-react';
 
 function AppContent() {
   // Start on the VeriMerge branded login page requested by user
-  const [viewMode, setViewMode] = useState<'login' | 'platform'>('login');
+  const [viewMode, setViewMode] = useState<'login' | 'dashboard' | 'platform'>('login');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const { user, signOut } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   const handleOpenDemo = useCallback(() => {
     const demoElement = document.getElementById('interactive-demo');
@@ -35,13 +48,13 @@ function AppContent() {
     setAuthModalOpen(true);
   }, []);
 
-  // 1. LOGIN PAGE VIEW (Split screen adapted for VeriMerge)
+  // 1. LOGIN PAGE VIEW
   if (viewMode === 'login') {
     return (
       <div className="relative min-h-screen">
         <LoginPage 
-          onSuccess={() => setViewMode('platform')}
-          onContinueAsGuest={() => setViewMode('platform')}
+          onSuccess={() => setViewMode('dashboard')}
+          onContinueAsGuest={() => setViewMode('dashboard')}
           onBackToApp={() => setViewMode('platform')}
         />
 
@@ -50,7 +63,7 @@ function AppContent() {
           <button
             onClick={() => setViewMode('platform')}
             className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#121417]/90 hover:bg-[#121417] text-white text-xs font-semibold backdrop-blur-md shadow-lg border border-white/20 transition-all hover:scale-105 cursor-pointer"
-            title="Preview Platform Dashboard"
+            title="Preview Platform"
           >
             <LayoutDashboard className="w-3.5 h-3.5 text-[#F4512A]" />
             <span>Preview Platform</span>
@@ -60,7 +73,152 @@ function AppContent() {
     );
   }
 
-  // 2. MAIN PLATFORM DASHBOARD VIEW
+  // 2. AUTHENTICATED DEDICATED DASHBOARD VIEW
+  if (viewMode === 'dashboard') {
+    return (
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#0D0F12] text-[#121417] dark:text-[#F0F2F6] flex flex-col font-sans transition-colors duration-200">
+        
+        {/* Top Enterprise Control Bar */}
+        <header className="sticky top-0 z-50 bg-[#16191F] text-white border-b border-[#2C313B] shadow-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            {/* Logo & Operational Status */}
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setViewMode('platform')}
+                className="flex items-center gap-2.5 text-left cursor-pointer group"
+                title="View VeriMerge Platform Showcase"
+              >
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F4512A] to-[#DC3E17] flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-base font-bold tracking-tight text-white flex items-center gap-1 leading-none">
+                    Veri<span className="text-[#F4512A]">Merge</span>
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase tracking-widest text-[#8E95A2]">
+                    Operations Console
+                  </span>
+                </div>
+              </button>
+
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 text-xs font-mono">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Cluster Online (99.99% SLA)</span>
+              </div>
+            </div>
+
+            {/* User Profile & Workspace Switchers */}
+            <div className="flex items-center gap-3">
+              {/* Authenticated User Badge */}
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#20252E] border border-white/10">
+                <div className="w-7 h-7 rounded-full bg-[#F4512A] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                  {user?.full_name ? user.full_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-xs font-bold text-white max-w-[140px] truncate leading-tight">
+                    {user?.full_name || user?.email || user?.phone || 'Operator'}
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-semibold">
+                    {user?.role || 'Verified Data Steward'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Theme Toggle Button */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="p-2 rounded-xl bg-[#20252E] hover:bg-[#282E39] border border-white/10 text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+                aria-label="Toggle theme"
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              {/* Explore Landing Page */}
+              <button
+                onClick={() => setViewMode('platform')}
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#20252E] hover:bg-[#282E39] border border-white/10 text-xs font-semibold text-white/90 transition-colors cursor-pointer"
+                title="Browse marketing website"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#F4512A]" />
+                <span>Explore Platform</span>
+              </button>
+
+              {/* Sign Out Button */}
+              <button
+                onClick={async () => {
+                  await signOut();
+                  setViewMode('login');
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-800/60 text-red-300 text-xs font-semibold transition-colors cursor-pointer"
+                title="Sign out of workspace"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </div>
+
+          </div>
+        </header>
+
+        {/* Dashboard Main Workspace */}
+        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+          
+          {/* Operations Console Section */}
+          <div className="space-y-4">
+            <DashboardPreview />
+          </div>
+
+          {/* Interactive Live Reconciler Engine */}
+          <div className="space-y-4 pt-4 border-t border-stone-200 dark:border-white/10">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-[#121417] dark:text-white">
+                  Interactive Reconciliation & Verification Engine
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  Upload CSV/JSON source records or load mock pipelines to compute confidence scores and generate deterministic Golden Records.
+                </p>
+              </div>
+            </div>
+            <InteractiveReconciler />
+          </div>
+
+          {/* Golden Record Visualizer */}
+          <div className="space-y-4 pt-4 border-t border-stone-200 dark:border-white/10">
+            <GoldenRecordVisualizer />
+          </div>
+
+        </main>
+
+        {/* Persistent Floating Switchers */}
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+          <button
+            onClick={() => setViewMode('platform')}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1A1D21] hover:bg-[#242930] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer"
+            title="Explore Landing Page"
+          >
+            <Globe className="w-4 h-4 text-[#F4512A]" />
+            <span>Platform Showcase</span>
+          </button>
+          <button
+            onClick={() => setViewMode('login')}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F4512A] hover:bg-[#E0421C] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer"
+            title="Return to Login Page"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Switch Account</span>
+          </button>
+        </div>
+
+        <Footer onOpenDemo={handleOpenDemo} />
+      </div>
+    );
+  }
+
+  // 3. MAIN PLATFORM DASHBOARD / SHOWCASE VIEW
   return (
     <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#0D0F12] text-[#121417] dark:text-[#F0F2F6] flex flex-col font-sans selection:bg-[#F4512A]/20 selection:text-[#F4512A] transition-colors duration-200">
       
@@ -75,13 +233,23 @@ function AppContent() {
           </div>
           <div className="flex items-center gap-3">
             <button
+              onClick={() => setViewMode('dashboard')}
+              className="text-xs font-bold text-white bg-[#F4512A] hover:bg-[#E0421C] px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Open Operations Dashboard</span>
+            </button>
+            <button
               onClick={() => setViewMode('login')}
               className="text-xs font-semibold underline text-[#FF8566] hover:text-white cursor-pointer"
             >
-              Switch to Login Page
+              Switch Account
             </button>
             <button
-              onClick={() => signOut()}
+              onClick={async () => {
+                await signOut();
+                setViewMode('login');
+              }}
               className="text-xs font-semibold bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-sm cursor-pointer"
             >
               Sign Out
@@ -95,6 +263,7 @@ function AppContent() {
         onOpenDemo={handleOpenDemo} 
         onOpenAuth={handleOpenAuth}
         onOpenLoginPage={() => setViewMode('login')}
+        onOpenDashboard={() => setViewMode('dashboard')}
       />
 
       {/* Main Content Sections */}
@@ -134,14 +303,22 @@ function AppContent() {
       <Footer onOpenDemo={handleOpenDemo} />
 
       {/* Persistent Floating Switcher to easily view Login Webpage */}
-      <div className="fixed bottom-5 right-5 z-50">
+      <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+        <button
+          onClick={() => setViewMode('dashboard')}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#121417]/90 hover:bg-[#121417] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
+          title="Open Operations Dashboard"
+        >
+          <LayoutDashboard className="w-4 h-4 text-[#F4512A]" />
+          <span>Operations Dashboard</span>
+        </button>
         <button
           onClick={() => setViewMode('login')}
           className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F4512A] hover:bg-[#E0421C] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer"
           title="Return to VeriMerge Login Page"
         >
           <LogIn className="w-4 h-4" />
-          <span>VeriMerge Login Page</span>
+          <span>VeriMerge Login</span>
         </button>
       </div>
 
@@ -151,10 +328,7 @@ function AppContent() {
         onClose={() => setAuthModalOpen(false)}
         initialTab={authTab}
         onAuthenticatedSuccess={() => {
-          const dashboardElem = document.getElementById('dashboard-preview');
-          if (dashboardElem) {
-            dashboardElem.scrollIntoView({ behavior: 'smooth' });
-          }
+          setViewMode('dashboard');
         }}
       />
     </div>

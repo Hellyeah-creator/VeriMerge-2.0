@@ -18,9 +18,10 @@ interface NavbarProps {
   onOpenDemo: () => void;
   onOpenAuth: (tab?: AuthTab) => void;
   onOpenLoginPage?: () => void;
+  onOpenDashboard?: () => void;
 }
 
-export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage }: NavbarProps) {
+export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage, onOpenDashboard }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toggleTheme, isDark } = useTheme();
@@ -83,12 +84,22 @@ export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage }: Navb
             >
               Evidence & Trust
             </a>
-            <a
-              href="#dashboard-preview"
-              className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
-            >
-              Dashboard
-            </a>
+            {onOpenDashboard ? (
+              <button
+                type="button"
+                onClick={onOpenDashboard}
+                className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors cursor-pointer"
+              >
+                Dashboard
+              </button>
+            ) : (
+              <a
+                href="#dashboard-preview"
+                className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+              >
+                Dashboard
+              </a>
+            )}
             <a
               href="#technology"
               className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"

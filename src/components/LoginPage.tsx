@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import DataFlowGoldenRecordVisual from './DataFlowGoldenRecordVisual';
+import GoogleSignInModal from './GoogleSignInModal';
 
 interface LoginPageProps {
   onSuccess?: () => void;
@@ -32,6 +33,17 @@ interface LoginPageProps {
 }
 
 type AuthMode = 'default' | 'email' | 'phone';
+
+const COUNTRY_CODES = [
+  { code: '+1', label: 'US/CA (+1)' },
+  { code: '+91', label: 'IN (+91)' },
+  { code: '+44', label: 'UK (+44)' },
+  { code: '+61', label: 'AU (+61)' },
+  { code: '+49', label: 'DE (+49)' },
+  { code: '+33', label: 'FR (+33)' },
+  { code: '+81', label: 'JP (+81)' },
+  { code: '+65', label: 'SG (+65)' },
+];
 
 export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }: LoginPageProps) {
   const { theme, isDark, toggleTheme } = useTheme();
@@ -47,12 +59,14 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
 
   const [mode, setMode] = useState<AuthMode>('default');
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
 
   // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('+1 (555) 234-8901');
+  const [countryCode, setCountryCode] = useState('+1');
+  const [phone, setPhone] = useState('(555) 234-8901');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [demoCodeNotice, setDemoCodeNotice] = useState<string | null>(null);
@@ -61,26 +75,11 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // 1. Handle Google Login
-  const handleGoogleLogin = async () => {
-    setIsLoading(true);
+  // 1. Handle Google Login Dialog
+  const handleGoogleLogin = () => {
     setErrorMessage(null);
     setSuccessMessage(null);
-    try {
-      const res = await loginWithGoogle();
-      if (res.success) {
-        setSuccessMessage('Authenticated with Google successfully!');
-        setTimeout(() => {
-          onSuccess?.();
-        }, 500);
-      } else {
-        setErrorMessage(res.message || 'Google sign-in could not be completed.');
-      }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to sign in with Google.');
-    } finally {
-      setIsLoading(false);
-    }
+    setGoogleModalOpen(true);
   };
 
   // 2. Handle Continue as Guest
@@ -136,25 +135,28 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
     setErrorMessage(null);
     setSuccessMessage(null);
 
+    const fullPhoneNumber = `${countryCode} ${phone.trim()}`;
+
     try {
       if (!otpSent) {
-        const res = await requestOtp(phone);
+        const res = await requestOtp(fullPhoneNumber);
         if (res.success) {
           setOtpSent(true);
-          setSuccessMessage(res.message || 'Verification code dispatched.');
+          setSuccessMessage(res.message || `Verification code sent to ${fullPhoneNumber}.`);
           if (res.demoOtp) {
             setDemoCodeNotice(`Verification code: ${res.demoOtp}`);
+            setOtpCode(res.demoOtp);
           }
         } else {
           setErrorMessage(res.message || 'Failed to send OTP.');
         }
       } else {
-        const res = await verifyOtp(phone, otpCode);
+        const res = await verifyOtp(fullPhoneNumber, otpCode);
         if (res.success) {
-          setSuccessMessage('Phone verified! Loading workspace...');
+          setSuccessMessage('Phone verified! Loading workspace dashboard...');
           setTimeout(() => {
             onSuccess?.();
-          }, 600);
+          }, 500);
         } else {
           setErrorMessage(res.message || 'Invalid verification code.');
         }
@@ -501,7 +503,7 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                 )}
               </button>
 
-              <div className="text-center pt-2">
+              <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"
                   onClick={() => setIsSignUp(!isSignUp)}
@@ -514,6 +516,19 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                     : "Need a new workspace account? Sign up"
                   }
                 </button>
+
+                {!isSignUp && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmail('operator@verimerge.io');
+                      setPassword('EnterprisePass!2026');
+                    }}
+                    className="text-[11px] text-[#F4512A] hover:underline font-semibold cursor-pointer"
+                  >
+                    Use Demo Account
+                  </button>
+                )}
               </div>
             </form>
           )}
@@ -539,26 +554,47 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
 
               <div className="space-y-1.5">
                 <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Mobile Phone Number</label>
-                <div className="relative">
-                  <Phone className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-stone-500' : 'text-gray-400'}`} />
-                  <input
-                    type="tel"
-                    required
+                <div className="flex gap-2">
+                  {/* Country Code Selector */}
+                  <select
+                    value={countryCode}
                     disabled={otpSent}
-                    placeholder="+1 (555) 234-8901"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all font-mono ${
+                    onChange={(e) => setCountryCode(e.target.value)}
+                    aria-label="Country Code"
+                    className={`w-28 px-2.5 py-3 rounded-xl border text-xs font-semibold focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all cursor-pointer ${
                       isDark 
-                        ? 'bg-[#151921] border-white/15 text-white placeholder-stone-500 disabled:bg-white/5' 
-                        : 'bg-white border-stone-200 text-stone-900 placeholder-stone-400 disabled:bg-gray-50'
+                        ? 'bg-[#151921] border-white/15 text-white disabled:bg-white/5' 
+                        : 'bg-white border-stone-200 text-stone-900 disabled:bg-gray-50'
                     }`}
-                  />
+                  >
+                    {COUNTRY_CODES.map((c) => (
+                      <option key={c.code} value={c.code} className={isDark ? 'bg-[#151921]' : 'bg-white'}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="relative flex-1">
+                    <Phone className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-stone-500' : 'text-gray-400'}`} />
+                    <input
+                      type="tel"
+                      required
+                      disabled={otpSent}
+                      placeholder="(555) 234-8901"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all font-mono ${
+                        isDark 
+                          ? 'bg-[#151921] border-white/15 text-white placeholder-stone-500 disabled:bg-white/5' 
+                          : 'bg-white border-stone-200 text-stone-900 placeholder-stone-400 disabled:bg-gray-50'
+                      }`}
+                    />
+                  </div>
                 </div>
               </div>
 
               {otpSent && (
-                <div className="space-y-1.5 animate-in fade-in">
+                <div className="space-y-2 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Enter 6-Digit SMS Code</label>
                     <button
@@ -585,6 +621,20 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                       }`}
                     />
                   </div>
+
+                  {/* 1-Click Auto-fill Demo Code Helper */}
+                  <button
+                    type="button"
+                    onClick={() => setOtpCode('782941')}
+                    className={`w-full py-1.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      isDark 
+                        ? 'bg-emerald-950/40 hover:bg-emerald-900/40 border-emerald-800/60 text-emerald-300' 
+                        : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
+                    }`}
+                  >
+                    <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Auto-fill Demo Verification Code: <strong>782941</strong></span>
+                  </button>
                 </div>
               )}
 
@@ -597,7 +647,7 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                   <RotateCw className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <span>{otpSent ? 'Confirm Code' : 'Send Verification SMS'}</span>
+                    <span>{otpSent ? 'Confirm Code & Open Dashboard' : 'Send Verification SMS'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -714,6 +764,13 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
         </div>
 
       </div>
+
+      {/* Google Sign-In Account Selector Modal / Dashboard */}
+      <GoogleSignInModal
+        isOpen={googleModalOpen}
+        onClose={() => setGoogleModalOpen(false)}
+        onSuccess={() => onSuccess?.()}
+      />
 
     </div>
   );
