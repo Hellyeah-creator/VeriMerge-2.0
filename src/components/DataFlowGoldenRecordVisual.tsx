@@ -247,10 +247,14 @@ export default function DataFlowGoldenRecordVisual({
           {/* ======================================================== */}
           {/* 2. CENTER: DATA CONDUIT & RECONCILIATION ENGINE (2 cols) */}
           {/* ======================================================== */}
-          <div className="lg:col-span-2 flex flex-col items-center justify-center my-2 lg:my-0 relative min-h-[140px]">
+          <div className="lg:col-span-2 flex flex-col items-center justify-center my-3 lg:my-0 relative min-h-[150px] lg:min-h-[220px] w-full">
             
             {/* Animated SVG Conduit Beams */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block overflow-visible">
+            <svg
+              viewBox="0 0 200 160"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block overflow-visible"
+            >
               <defs>
                 <linearGradient id="beamGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#F4512A" stopOpacity="0.2" />
@@ -258,16 +262,16 @@ export default function DataFlowGoldenRecordVisual({
                   <stop offset="100%" stopColor="#FF8566" stopOpacity="1" />
                 </linearGradient>
               </defs>
-              {/* Upper beam from SFDC */}
-              <path d="M 0 30 Q 50 70, 100 70" fill="none" stroke="url(#beamGradient)" strokeWidth="2" strokeDasharray="4 4" />
-              {/* Middle beam from SAP */}
-              <path d="M 0 85 L 100 85" fill="none" stroke="url(#beamGradient)" strokeWidth="2.5" />
-              {/* Lower beam from Snowflake */}
-              <path d="M 0 140 Q 50 100, 100 100" fill="none" stroke="url(#beamGradient)" strokeWidth="2" strokeDasharray="4 4" />
+              {/* Upper beam from SFDC into center */}
+              <path d="M 0 28 Q 50 80, 100 80" fill="none" stroke="url(#beamGradient)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              {/* Middle beam from SAP through center to Golden Record */}
+              <path d="M 0 80 L 200 80" fill="none" stroke="url(#beamGradient)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+              {/* Lower beam from Snowflake into center */}
+              <path d="M 0 132 Q 50 80, 100 80" fill="none" stroke="url(#beamGradient)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
             </svg>
 
-            {/* Reconciliation Core Orb */}
-            <div className="relative z-10 flex flex-col items-center">
+            {/* Reconciliation Core Orb — centered horizontally and vertically */}
+            <div className="relative z-10 flex flex-col items-center justify-center">
               <motion.div 
                 animate={{ rotate: 360 }}
                 transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
@@ -280,8 +284,8 @@ export default function DataFlowGoldenRecordVisual({
                 </div>
               </motion.div>
 
-              {/* Data stream label */}
-              <div className="mt-2.5 text-center">
+              {/* Data stream label — positioned below orb without offsetting orb center on desktop */}
+              <div className="mt-2.5 text-center lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:mt-2.5">
                 <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-xs border ${
                   isLight 
                     ? 'text-stone-900 bg-[#F4512A]/15 border-[#F4512A]/30' 
@@ -289,7 +293,7 @@ export default function DataFlowGoldenRecordVisual({
                 }`}>
                   Deterministic Logic
                 </span>
-                <span className={`block text-[9px] font-mono mt-1 ${isLight ? 'text-stone-500' : 'text-white/50'}`}>
+                <span className={`block text-[9px] font-mono mt-1 whitespace-nowrap ${isLight ? 'text-stone-500' : 'text-white/50'}`}>
                   &lt; 12ms latency
                 </span>
               </div>
