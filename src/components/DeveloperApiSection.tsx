@@ -230,7 +230,7 @@ export default function DeveloperApiSection() {
           {connectorCategories[activeCategory].map((conn, idx) => (
             <div
               key={idx}
-              className="p-6 rounded-2xl bg-white dark:bg-[#1A1D22] border border-[#E2DFD5] dark:border-[#2B303A] hover:border-[#F4512A]/60 transition-all text-left shadow-sm dark:shadow-lg relative group"
+              className="p-6 rounded-2xl bg-white dark:bg-[#1A1D22] border border-[#E2DFD5] dark:border-[#2B303A] hover:bg-[#FCFBF8] dark:hover:bg-[#20252E] hover:border-[#F4512A]/60 vm-hover-card text-left shadow-sm dark:shadow-lg relative group"
             >
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#EFECE3] dark:border-[#292F3A]">
                 <div>

@@ -50,10 +50,10 @@ export default function UseCasesSection() {
               <div
                 key={uc.id}
                 onClick={() => setSelectedCase(uc.id)}
-                className={`p-8 rounded-3xl transition-all cursor-pointer text-left flex flex-col justify-between ${
+                className={`p-8 rounded-3xl vm-hover-card cursor-pointer text-left flex flex-col justify-between ${
                   isSelected
                     ? 'bg-white dark:bg-[#14171E] border-2 border-[#F4512A] shadow-lg'
-                    : 'bg-white dark:bg-[#14171E] border border-[#E2DFD5] dark:border-[#262C38] shadow-xs hover:border-[#D0CCC0] dark:hover:border-[#3A4354]'
+                    : 'bg-white dark:bg-[#14171E] border border-[#E2DFD5] dark:border-[#262C38] shadow-xs hover:bg-[#FCFBF8] dark:hover:bg-[#1A1E27] hover:border-[#D0CCC0] dark:hover:border-[#3A4354]'
                 }`}
               >
                 <div>

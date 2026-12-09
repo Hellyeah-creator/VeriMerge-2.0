@@ -137,12 +137,12 @@ export default function HowItWorks() {
                   onMouseEnter={() => setActiveHoverStep(idx)}
                   onMouseLeave={() => setActiveHoverStep(null)}
                   onClick={() => setSelectedStep(idx)}
-                  className={`group relative p-5 rounded-2xl transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`group relative p-5 rounded-2xl vm-hover-card cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? 'bg-[#FFF8F5] dark:bg-[#201815] border-2 border-[#F4512A] shadow-md -translate-y-1'
                       : isHovered
-                      ? 'bg-white dark:bg-[#1A1E26] border-2 border-[#F4512A]/60 shadow-sm -translate-y-0.5'
-                      : 'bg-[#FAF9F5] dark:bg-[#15181E] border border-[#E8E5DC] dark:border-[#262C38] hover:border-[#D0CCC2] dark:hover:border-[#384152]'
+                      ? 'bg-white dark:bg-[#1E232C] border-2 border-[#F4512A]/60'
+                      : 'bg-[#FAF9F5] dark:bg-[#15181E] border border-[#E8E5DC] dark:border-[#262C38] hover:bg-white dark:hover:bg-[#1E232C] hover:border-[#D0CCC2] dark:hover:border-[#384152]'
                   }`}
                 >
                   {/* Top Badge: Number and Status */}

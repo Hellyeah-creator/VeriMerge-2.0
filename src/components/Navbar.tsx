@@ -47,7 +47,7 @@ export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage, onOpen
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Brand Logo */}
-          <a href="#" className="flex items-center gap-3 group">
+          <a href="#" className="flex items-center gap-3 group no-vm-lift">
             <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[#F4512A] to-[#DC3E17] flex items-center justify-center text-white shadow-sm shadow-[#F4512A]/25 group-hover:scale-105 transition-transform">
               <Layers className="w-5 h-5" />
               <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#FAF9F5] dark:border-[#0D0F12] flex items-center justify-center">
@@ -65,22 +65,22 @@ export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage, onOpen
           </a>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-1.5">
             <a
               href="#how-it-works"
-              className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface"
             >
               How It Works
             </a>
             <a
               href="#golden-record"
-              className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface"
             >
               Golden Record
             </a>
             <a
               href="#evidence-trust"
-              className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface"
             >
               Evidence & Trust
             </a>
@@ -88,27 +88,27 @@ export default function Navbar({ onOpenDemo, onOpenAuth, onOpenLoginPage, onOpen
               <button
                 type="button"
                 onClick={onOpenDashboard}
-                className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface cursor-pointer"
               >
                 Dashboard
               </button>
             ) : (
               <a
                 href="#dashboard-preview"
-                className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+                className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface"
               >
                 Dashboard
               </a>
             )}
             <a
               href="#technology"
-              className="text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#464B53] dark:text-[#AEB4C2] hover:text-[#F4512A] dark:hover:text-[#F4512A] vm-hover-surface"
             >
               Integrations
             </a>
             <a
               href="#interactive-demo"
-              className="text-sm font-medium text-[#F4512A] flex items-center gap-1 hover:text-[#DC3E17] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#F4512A] flex items-center gap-1 hover:text-[#DC3E17] vm-hover-surface"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#F4512A]" />
               Live Demo
