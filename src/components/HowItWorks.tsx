@@ -211,7 +211,7 @@ export default function HowItWorks() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="rounded-2xl bg-[#1A1D21] dark:bg-[#14171D] text-white p-6 sm:p-8 border border-[#2B3038] dark:border-[#262C38] shadow-xl"
+          className="rounded-2xl bg-white dark:bg-[#14171D] text-[#121417] dark:text-white p-6 sm:p-8 border border-[#E2DFD5] dark:border-[#262C38] shadow-lg dark:shadow-xl transition-colors"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 text-left">
@@ -220,10 +220,10 @@ export default function HowItWorks() {
                 <span>•</span>
                 <span>{steps[selectedStep].tag}</span>
               </div>
-              <h3 className="text-2xl font-bold tracking-tight mb-3">
+              <h3 className="text-2xl font-bold text-[#121417] dark:text-white tracking-tight mb-3">
                 {steps[selectedStep].title}
               </h3>
-              <p className="text-sm text-[#A7ACB8] leading-relaxed mb-6">
+              <p className="text-sm text-[#555A64] dark:text-[#A7ACB8] leading-relaxed mb-6">
                 {steps[selectedStep].shortDesc} {steps[selectedStep].details.keyFeature}
               </p>
 
@@ -235,7 +235,7 @@ export default function HowItWorks() {
                   <span>Next Pipeline Phase</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-xs text-[#8A909C]">
+                <span className="text-xs text-[#666B75] dark:text-[#8A909C]">
                   Step {selectedStep + 1} of 5
                 </span>
               </div>
@@ -244,77 +244,77 @@ export default function HowItWorks() {
             {/* Technical Specifications Grid */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
               {/* Card 1: Engine Methodology */}
-              <div className="p-4 rounded-xl bg-[#23272E] border border-white/10 hover:border-[#F4512A]/30 transition-colors flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-[#FAF9F5] dark:bg-[#23272E] border border-[#F4512A]/25 dark:border-white/10 hover:border-[#F4512A]/50 dark:hover:border-[#F4512A]/30 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-[11px] font-mono text-[#F4512A] uppercase font-bold flex items-center gap-1.5">
                     <Cpu className="w-3.5 h-3.5" />
                     <span>Engine Methodology</span>
                   </div>
-                  <span className="text-[9px] font-mono text-white/40 bg-white/5 px-2 py-0.5 rounded-sm">
+                  <span className="text-[9px] font-mono text-[#666B75] dark:text-white/40 bg-[#EFECE3] dark:bg-white/5 px-2 py-0.5 rounded-sm">
                     Core Logic
                   </span>
                 </div>
-                <div className="text-xs text-white font-medium leading-relaxed">
+                <div className="text-xs text-[#121417] dark:text-white font-medium leading-relaxed">
                   {steps[selectedStep].details.methodology}
                 </div>
               </div>
 
               {/* Card 2: Integrity Guarantee */}
-              <div className="p-4 rounded-xl bg-[#23272E] border border-white/10 hover:border-emerald-500/30 transition-colors flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-[#23272E] border border-emerald-200 dark:border-white/10 hover:border-emerald-300 dark:hover:border-emerald-500/30 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-[11px] font-mono text-emerald-400 uppercase font-bold flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 uppercase font-bold flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Integrity Guarantee</span>
                   </div>
-                  <span className="text-[9px] font-mono text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded-sm border border-emerald-500/20">
+                  <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-400/80 bg-emerald-100/80 dark:bg-emerald-500/10 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-500/20">
                     SLA Sealed
                   </span>
                 </div>
-                <div className="text-xs text-white font-medium flex items-center gap-1.5 leading-relaxed">
+                <div className="text-xs text-[#121417] dark:text-white font-medium flex items-center gap-1.5 leading-relaxed">
                   <span>Immutable Audit Timestamp &amp; Lineage Lock</span>
                 </div>
               </div>
 
               {/* Card 3: Stage Ingest Payload (Inbound Data) */}
-              <div className="p-4 rounded-xl bg-[#23272E] border border-[#F4512A]/30 hover:border-[#F4512A]/60 transition-colors flex flex-col justify-between group">
+              <div className="p-4 rounded-xl bg-[#FFF8F5] dark:bg-[#23272E] border border-[#F4512A]/25 dark:border-[#F4512A]/30 hover:border-[#F4512A]/50 dark:hover:border-[#F4512A]/60 transition-colors flex flex-col justify-between group">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-[11px] font-mono text-[#FF7A59] uppercase font-bold flex items-center gap-1.5">
+                    <div className="text-[11px] font-mono text-[#D9401B] dark:text-[#FF7A59] uppercase font-bold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#F4512A] animate-pulse" />
                       <ArrowDownRight className="w-3.5 h-3.5 text-[#F4512A]" />
                       <span>Stage Ingest Payload</span>
                     </div>
-                    <span className="text-[9px] font-mono text-[#FF7A59] bg-[#F4512A]/15 border border-[#F4512A]/30 px-2 py-0.5 rounded-sm font-semibold">
+                    <span className="text-[9px] font-mono text-[#D9401B] dark:text-[#FF7A59] bg-[#F4512A]/10 dark:bg-[#F4512A]/15 border border-[#F4512A]/25 dark:border-[#F4512A]/30 px-2 py-0.5 rounded-sm font-semibold">
                       Raw Inbound
                     </span>
                   </div>
-                  <div className="text-xs font-mono text-[#FEE8E2] leading-relaxed bg-black/35 p-2.5 rounded-lg border border-white/5 break-words">
+                  <div className="text-xs font-mono text-[#2B2F36] dark:text-[#FEE8E2] leading-relaxed bg-[#F2F0EA] dark:bg-black/35 p-2.5 rounded-lg border border-[#E2DFD5] dark:border-white/5 break-words">
                     {steps[selectedStep].details.input}
                   </div>
                 </div>
-                <span className="text-[10px] text-white/40 font-mono mt-2 block">
+                <span className="text-[10px] text-[#666B75] dark:text-white/40 font-mono mt-2 block">
                   Incoming data stream for Step {steps[selectedStep].stepNumber}
                 </span>
               </div>
 
               {/* Card 4: Stage Verified Output (Outbound Artifact) */}
-              <div className="p-4 rounded-xl bg-[#23272E] border border-emerald-500/30 hover:border-emerald-500/60 transition-colors flex flex-col justify-between group">
+              <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-[#23272E] border border-emerald-200 dark:border-emerald-500/30 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors flex flex-col justify-between group">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-[11px] font-mono text-emerald-400 uppercase font-bold flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 uppercase font-bold flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Stage Verified Output</span>
                     </div>
-                    <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                    <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-sm font-semibold flex items-center gap-1">
                       <Sparkles className="w-2.5 h-2.5" />
                       Certified State
                     </span>
                   </div>
-                  <div className="text-xs font-mono text-emerald-200/90 leading-relaxed bg-black/35 p-2.5 rounded-lg border border-emerald-500/15 break-words">
+                  <div className="text-xs font-mono text-emerald-900 dark:text-emerald-200/90 leading-relaxed bg-emerald-100/60 dark:bg-black/35 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-500/15 break-words">
                     {steps[selectedStep].details.output}
                   </div>
                 </div>
-                <span className="text-[10px] text-emerald-400/60 font-mono mt-2 block">
+                <span className="text-[10px] text-emerald-700/80 dark:text-emerald-400/60 font-mono mt-2 block">
                   Validated deliverable produced by this phase
                 </span>
               </div>
