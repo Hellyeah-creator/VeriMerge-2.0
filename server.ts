@@ -1,379 +1,139 @@
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json());
 
-// Supabase Lazy Initialization
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "";
+const FIREBASE_PROJECT_ID =
+  process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || "";
 
-const isSupabaseConfigured = Boolean(
-  SUPABASE_URL && 
-  SUPABASE_KEY && 
-  SUPABASE_URL.startsWith("http") &&
-  !SUPABASE_URL.includes("your-project.supabase.co") &&
-  SUPABASE_KEY !== "eyJh..."
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
 );
 
-let supabaseServerClient: SupabaseClient | null = null;
-function getSupabase(): SupabaseClient | null {
-  if (!isSupabaseConfigured) {
-    return null;
+export interface AuthenticatedRequest extends Request {
+  firebaseUser?: JWTPayload & {
+    sub: string;
+    email?: string;
+    email_verified?: boolean;
+    phone_number?: string;
+    firebase?: {
+      sign_in_provider?: string;
+    };
+  };
+}
+
+/**
+ * Middleware to verify Firebase ID Tokens on protected backend API routes.
+ */
+async function requireFirebaseAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  if (!FIREBASE_PROJECT_ID) {
+    res.status(503).json({
+      success: false,
+      error: "FIREBASE_NOT_CONFIGURED",
+      message: "FIREBASE_PROJECT_ID is not configured on the server.",
+    });
+    return;
   }
-  if (!supabaseServerClient && SUPABASE_URL && SUPABASE_KEY) {
-    try {
-      supabaseServerClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-    } catch (err) {
-      console.warn("Could not initialize server Supabase client:", err);
+
+  const authHeader = req.headers.authorization || "";
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) {
+    res.status(401).json({
+      success: false,
+      error: "UNAUTHORIZED",
+      message: "Missing Authorization: Bearer <Firebase ID Token> header.",
+    });
+    return;
+  }
+
+  try {
+    const { payload } = await jwtVerify(match[1], FIREBASE_JWKS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+    });
+
+    if (!payload.sub) {
+      res.status(401).json({
+        success: false,
+        error: "INVALID_TOKEN",
+        message: "Token subject (uid) is missing.",
+      });
+      return;
     }
+
+    req.firebaseUser = payload as AuthenticatedRequest["firebaseUser"];
+    next();
+  } catch (err: any) {
+    res.status(401).json({
+      success: false,
+      error: "INVALID_OR_EXPIRED_TOKEN",
+      message: err?.message || "Invalid or expired Firebase ID token.",
+    });
   }
-  return supabaseServerClient;
 }
 
 // -------------------------------------------------------------
 // API ROUTES
 // -------------------------------------------------------------
 
-// 1. Health check
+// 1. Public Health Check
 app.get("/api/health", (_req: Request, res: Response) => {
   res.json({
     status: "ok",
     service: "VeriMerge API Gateway",
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
-// 2. Auth Configuration Status
+// 2. Public Auth Configuration Status (non-sensitive)
 app.get("/api/auth/config", (_req: Request, res: Response) => {
   res.json({
-    supabase: {
-      isConfigured: isSupabaseConfigured,
-      urlConfigured: Boolean(SUPABASE_URL && !SUPABASE_URL.includes("your-project.supabase.co")),
+    firebase: {
+      isConfigured: Boolean(FIREBASE_PROJECT_ID),
+      projectIdConfigured: Boolean(FIREBASE_PROJECT_ID),
     },
-    supportedActions: ["login", "signup", "reset_password", "phone_otp"]
   });
 });
 
-// 3. Login (Email & Password via Supabase Auth)
-app.post("/api/auth/login", async (req: Request, res: Response): Promise<void> => {
-  const { email, password } = req.body || {};
-
-  if (!email || !password) {
-    res.status(400).json({
-      success: false,
-      error: "MISSING_CREDENTIALS",
-      message: "Email and password are required."
-    });
-    return;
-  }
-
-  const supabase = getSupabase();
-  if (supabase) {
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        res.status(401).json({
-          success: false,
-          error: error.message,
-          message: error.message
-        });
-        return;
-      }
-
-      res.json({
-        success: true,
-        message: "Authentication successful.",
-        session: data.session,
-        user: data.user
-      });
-      return;
-    } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        error: "AUTH_SERVER_ERROR",
-        message: err.message || "Failed to authenticate with Supabase."
-      });
-      return;
-    }
-  }
-
-  // Fallback demo session if Supabase environment variables are not yet provided
+// 3. Protected: Verify current Firebase session & return decoded claims
+app.get("/api/auth/session", requireFirebaseAuth, (req: AuthenticatedRequest, res: Response) => {
+  const u = req.firebaseUser!;
   res.json({
     success: true,
-    message: "Signed in successfully (Supabase session ready).",
     user: {
-      id: "usr-" + Buffer.from(email).toString("hex").slice(0, 8),
-      email: email,
-      role: "Enterprise Data Steward",
-      created_at: new Date().toISOString()
+      uid: u.sub,
+      email: u.email || null,
+      emailVerified: Boolean(u.email_verified),
+      phone: u.phone_number || null,
+      provider: u.firebase?.sign_in_provider || "unknown",
     },
-    session: {
-      access_token: "verimerge_jwt_" + Math.random().toString(36).substring(2),
-      expires_in: 3600
-    }
   });
 });
 
-// 4. Sign Up (Supabase Auth)
-app.post("/api/auth/signup", async (req: Request, res: Response): Promise<void> => {
-  const { email, password, fullName } = req.body || {};
-
-  if (!email || !password) {
-    res.status(400).json({
-      success: false,
-      error: "MISSING_FIELDS",
-      message: "Email and password are required."
-    });
-    return;
-  }
-
-  const supabase = getSupabase();
-  if (supabase) {
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName || "Data Steward"
-          }
-        }
-      });
-
-      if (error) {
-        res.status(400).json({
-          success: false,
-          error: error.message,
-          message: error.message
-        });
-        return;
-      }
-
-      res.json({
-        success: true,
-        message: "Account created successfully.",
-        user: data.user,
-        session: data.session
-      });
-      return;
-    } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        error: "SIGNUP_ERROR",
-        message: err.message || "Failed to create account in Supabase."
-      });
-      return;
-    }
-  }
-
-  // Fallback demo signup
+// 4. Protected: Operations Dashboard Summary Endpoint
+app.get("/api/dashboard/summary", requireFirebaseAuth, (req: AuthenticatedRequest, res: Response) => {
+  const u = req.firebaseUser!;
   res.json({
     success: true,
-    message: "Account created successfully.",
-    user: {
-      id: "usr-" + Math.random().toString(36).substring(2, 9),
-      email: email,
-      full_name: fullName || "Data Steward",
-      role: "Enterprise Reconciler",
-      created_at: new Date().toISOString()
-    },
-    session: {
-      access_token: "verimerge_jwt_" + Math.random().toString(36).substring(2),
-      expires_in: 3600
-    }
+    operatorUid: u.sub,
+    provider: u.firebase?.sign_in_provider || "unknown",
+    clusterStatus: "online",
+    sla: "99.99%",
+    timestamp: new Date().toISOString(),
   });
 });
-
-// 5. Forgot Password / Reset Password
-app.post("/api/auth/reset-password", async (req: Request, res: Response): Promise<void> => {
-  const { email } = req.body || {};
-
-  if (!email) {
-    res.status(400).json({
-      success: false,
-      error: "MISSING_EMAIL",
-      message: "Email address is required."
-    });
-    return;
-  }
-
-  const supabase = getSupabase();
-  if (supabase) {
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${req.headers.origin || "http://localhost:3000"}/auth/reset-callback`
-      });
-
-      if (error) {
-        res.status(400).json({
-          success: false,
-          error: error.message,
-          message: error.message
-        });
-        return;
-      }
-
-      res.json({
-        success: true,
-        message: `Password reset instructions sent to ${email}.`
-      });
-      return;
-    } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        error: "RESET_ERROR",
-        message: err.message || "Failed to trigger password reset."
-      });
-      return;
-    }
-  }
-
-  // Fallback response
-  res.json({
-    success: true,
-    message: `Password reset instructions sent to ${email}.`
-  });
-});
-
-// 6. Phone OTP Request
-app.post("/api/auth/otp-request", async (req: Request, res: Response): Promise<void> => {
-  const { phone } = req.body || {};
-
-  if (!phone || phone.trim().length < 8) {
-    res.status(400).json({
-      success: false,
-      error: "INVALID_PHONE",
-      message: "A valid phone number with country code is required."
-    });
-    return;
-  }
-
-  const supabase = getSupabase();
-  if (supabase) {
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: phone.trim()
-      });
-
-      if (error) {
-        res.status(400).json({
-          success: false,
-          error: error.message,
-          message: error.message
-        });
-        return;
-      }
-
-      res.json({
-        success: true,
-        message: `One-time security code sent via SMS to ${phone}.`,
-        phone: phone.trim()
-      });
-      return;
-    } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        error: "OTP_ERROR",
-        message: err.message || "Failed to send phone OTP."
-      });
-      return;
-    }
-  }
-
-  // Fallback demo response
-  res.json({
-    success: true,
-    message: `Security code dispatched to ${phone}.`,
-    phone: phone.trim(),
-    demoOtp: "782941"
-  });
-});
-
-// 7. Verify Phone OTP Code
-app.post("/api/auth/otp-verify", async (req: Request, res: Response): Promise<void> => {
-  const { phone, token } = req.body || {};
-
-  if (!phone || !token) {
-    res.status(400).json({
-      success: false,
-      error: "MISSING_DATA",
-      message: "Phone and OTP token are required."
-    });
-    return;
-  }
-
-  const supabase = getSupabase();
-  if (supabase) {
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        phone: phone.trim(),
-        token: token.trim(),
-        type: "sms"
-      });
-
-      if (error) {
-        res.status(400).json({
-          success: false,
-          error: error.message,
-          message: error.message
-        });
-        return;
-      }
-
-      res.json({
-        success: true,
-        message: "Phone verified successfully.",
-        session: data.session,
-        user: data.user
-      });
-      return;
-    } catch (err: any) {
-      res.status(500).json({
-        success: false,
-        error: "OTP_VERIFY_ERROR",
-        message: err.message || "Verification failed."
-      });
-      return;
-    }
-  }
-
-  // Fallback verification check
-  if (token === "782941" || token.length === 6) {
-    res.json({
-      success: true,
-      message: "Phone verified successfully.",
-      user: {
-        id: "phone-user-" + phone.replace(/[^0-9]/g, "").slice(-4),
-        phone: phone,
-        role: "Verified Operator"
-      },
-      session: {
-        access_token: "verimerge_jwt_phone_" + Math.random().toString(36).substring(2),
-        expires_in: 3600
-      }
-    });
-    return;
-  }
-
-  res.status(400).json({
-    success: false,
-    error: "INVALID_CODE",
-    message: "Invalid or expired 6-digit verification code."
-  });
-});
-
 
 // -------------------------------------------------------------
 // VITE MIDDLEWARE & SERVER STARTUP

@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { 
   User, 
   Mail, 
@@ -12,19 +12,19 @@ import {
   ChevronLeft, 
   Database, 
   Layers, 
-  CheckCheck, 
   Building2, 
   Cpu,
   GitMerge,
   Sparkles,
   ShieldCheck,
   Sun,
-  Moon
+  Moon,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import DataFlowGoldenRecordVisual from './DataFlowGoldenRecordVisual';
-import GoogleSignInModal from './GoogleSignInModal';
 
 interface LoginPageProps {
   onSuccess?: () => void;
@@ -50,46 +50,96 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
   const { 
     login, 
     signup, 
+    resetPassword,
     requestOtp, 
     verifyOtp, 
     loginWithGoogle, 
+    loginWithGithub,
     continueAsGuest,
     user 
   } = useAuth();
 
   const [mode, setMode] = useState<AuthMode>('default');
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
-  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
 
   // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [countryCode, setCountryCode] = useState('+1');
-  const [phone, setPhone] = useState('(555) 234-8901');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [phone, setPhone] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [demoCodeNotice, setDemoCodeNotice] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // 1. Handle Google Login Dialog
-  const handleGoogleLogin = () => {
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  // 1. Handle Google OAuth Login
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
     setErrorMessage(null);
     setSuccessMessage(null);
-    setGoogleModalOpen(true);
+    try {
+      const res = await loginWithGoogle();
+      if (res.success) {
+        setSuccessMessage(res.message || 'Signed in with Google!');
+        setTimeout(() => onSuccess?.(), 400);
+      } else {
+        setErrorMessage(res.message || 'Google sign-in failed.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // 2. Handle Continue as Guest
-  const handleGuestLogin = () => {
-    const res = continueAsGuest();
-    setSuccessMessage(res.message || 'Welcome to VeriMerge as Guest!');
-    setTimeout(() => {
-      onContinueAsGuest?.();
-      onSuccess?.();
-    }, 400);
+  // 1b. Handle GitHub OAuth Login
+  const handleGithubLogin = async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const res = await loginWithGithub();
+      if (res.success) {
+        setSuccessMessage(res.message || 'Signed in with GitHub!');
+        setTimeout(() => onSuccess?.(), 400);
+      } else {
+        setErrorMessage(res.message || 'GitHub sign-in failed.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 2. Handle Continue as Guest (Firebase Anonymous Auth)
+  const handleGuestLogin = async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const res = await continueAsGuest();
+      if (res.success) {
+        setSuccessMessage(res.message || 'Welcome to VeriMerge as Guest!');
+        setTimeout(() => {
+          onContinueAsGuest?.();
+          onSuccess?.();
+        }, 400);
+      } else {
+        setErrorMessage(res.message || 'Guest sign-in failed.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // 3. Handle Email submission (Sign In or Sign Up)
@@ -103,17 +153,17 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
       if (isSignUp) {
         const res = await signup(email, password, fullName || 'Data Steward');
         if (res.success) {
-          setSuccessMessage('VeriMerge workspace account created successfully!');
+          setSuccessMessage(res.message || 'VeriMerge workspace account created successfully!');
           setTimeout(() => {
             onSuccess?.();
-          }, 600);
+          }, 700);
         } else {
           setErrorMessage(res.message || 'Registration failed.');
         }
       } else {
         const res = await login(email, password);
         if (res.success) {
-          setSuccessMessage('Signed in to VeriMerge successfully!');
+          setSuccessMessage(res.message || 'Signed in to VeriMerge successfully!');
           setTimeout(() => {
             onSuccess?.();
           }, 600);
@@ -128,38 +178,77 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
     }
   };
 
-  // 4. Handle Phone OTP Request & Verify
-  const handlePhoneSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  // 3b. Handle Forgot Password
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      setErrorMessage('Enter your email address above first to receive a password reset link.');
+      return;
+    }
     setIsLoading(true);
     setErrorMessage(null);
     setSuccessMessage(null);
-
-    const fullPhoneNumber = `${countryCode} ${phone.trim()}`;
-
     try {
-      if (!otpSent) {
-        const res = await requestOtp(fullPhoneNumber);
-        if (res.success) {
-          setOtpSent(true);
-          setSuccessMessage(res.message || `Verification code sent to ${fullPhoneNumber}.`);
-          if (res.demoOtp) {
-            setDemoCodeNotice(`Verification code: ${res.demoOtp}`);
-            setOtpCode(res.demoOtp);
-          }
-        } else {
-          setErrorMessage(res.message || 'Failed to send OTP.');
-        }
+      const res = await resetPassword(email);
+      if (res.success) {
+        setSuccessMessage(res.message || `Password reset email sent to ${email}.`);
       } else {
-        const res = await verifyOtp(fullPhoneNumber, otpCode);
-        if (res.success) {
-          setSuccessMessage('Phone verified! Loading workspace dashboard...');
-          setTimeout(() => {
-            onSuccess?.();
-          }, 500);
-        } else {
-          setErrorMessage(res.message || 'Invalid verification code.');
-        }
+        setErrorMessage(res.message || 'Could not send password reset email.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 4. Handle Phone OTP Request & Verify
+  const formatE164Phone = () => {
+    const digits = phone.replace(/\D/g, '');
+    return `${countryCode}${digits}`;
+  };
+
+  const handleSendOtp = async () => {
+    const fullPhoneNumber = formatE164Phone();
+    if (fullPhoneNumber.length < 8) {
+      setErrorMessage('Please enter a valid mobile number.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const res = await requestOtp(fullPhoneNumber, 'recaptcha-container');
+      if (res.success) {
+        setOtpSent(true);
+        setResendCooldown(60);
+        setSuccessMessage(res.message || `Verification SMS sent to ${fullPhoneNumber}.`);
+      } else {
+        setErrorMessage(res.message || 'Failed to send OTP.');
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Network error occurred.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePhoneSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!otpSent) {
+      await handleSendOtp();
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const res = await verifyOtp(otpCode);
+      if (res.success) {
+        setSuccessMessage('Phone verified! Loading workspace dashboard...');
+        setTimeout(() => {
+          onSuccess?.();
+        }, 500);
+      } else {
+        setErrorMessage(res.message || 'Invalid verification code.');
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Network error occurred.');
@@ -298,13 +387,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
               <div>
                 <span className="font-semibold block">{successMessage}</span>
-                {demoCodeNotice && (
-                  <span className={`mt-1 font-mono text-xs block px-2 py-0.5 rounded-md w-fit ${
-                    isDark ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-emerald-900'
-                  }`}>
-                    {demoCodeNotice}
-                  </span>
-                )}
               </div>
             </div>
           )}
@@ -350,6 +432,24 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                   </svg>
                 )}
                 <span>Continue with Google</span>
+              </button>
+
+              {/* 1b. Continue with GitHub */}
+              <button
+                type="button"
+                onClick={handleGithubLogin}
+                disabled={isLoading}
+                id="login-btn-github"
+                className={`w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-[15px] flex items-center justify-center gap-3 transition-all border shadow-xs hover:shadow-sm cursor-pointer disabled:opacity-50 ${
+                  isDark
+                    ? 'bg-[#151921] hover:bg-[#1C222E] border-white/10 hover:border-white/20 text-white'
+                    : 'bg-white hover:bg-stone-50/90 border-stone-200 hover:border-stone-300 text-[#1F2937]'
+                }`}
+              >
+                <svg className="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+                <span>Continue with GitHub</span>
               </button>
 
               {/* 2. Continue with mail */}
@@ -469,22 +569,42 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Password</label>
+                  {!isSignUp && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={isLoading}
+                      className="text-xs text-[#F4512A] hover:underline font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
                 </div>
                 <div className="relative">
                   <Lock className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-stone-500' : 'text-gray-400'}`} />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     minLength={6}
                     placeholder="••••••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all ${
+                    className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all ${
                       isDark 
                         ? 'bg-[#151921] border-white/15 text-white placeholder-stone-500' 
                         : 'bg-white border-stone-200 text-stone-900 placeholder-stone-400'
                     }`}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded cursor-pointer ${
+                      isDark ? 'text-stone-400 hover:text-white' : 'text-gray-400 hover:text-gray-700'
+                    }`}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
@@ -506,7 +626,11 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
               <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"
-                  onClick={() => setIsSignUp(!isSignUp)}
+                  onClick={() => {
+                    setIsSignUp(!isSignUp);
+                    setErrorMessage(null);
+                    setSuccessMessage(null);
+                  }}
                   className={`text-xs transition-colors cursor-pointer ${
                     isDark ? 'text-stone-400 hover:text-[#F4512A]' : 'text-gray-600 hover:text-[#F4512A]'
                   }`}
@@ -516,19 +640,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                     : "Need a new workspace account? Sign up"
                   }
                 </button>
-
-                {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail('operator@verimerge.io');
-                      setPassword('EnterprisePass!2026');
-                    }}
-                    className="text-[11px] text-[#F4512A] hover:underline font-semibold cursor-pointer"
-                  >
-                    Use Demo Account
-                  </button>
-                )}
               </div>
             </form>
           )}
@@ -599,7 +710,10 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                     <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Enter 6-Digit SMS Code</label>
                     <button
                       type="button"
-                      onClick={() => setOtpSent(false)}
+                      onClick={() => {
+                        setOtpSent(false);
+                        setOtpCode('');
+                      }}
                       className="text-xs text-[#F4512A] hover:underline cursor-pointer"
                     >
                       Change Number
@@ -611,7 +725,7 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                       type="text"
                       required
                       maxLength={6}
-                      placeholder="782941"
+                      placeholder="123456"
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value)}
                       className={`w-full pl-10 pr-4 py-3 rounded-xl border text-base tracking-widest text-center font-mono focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all ${
@@ -622,21 +736,20 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                     />
                   </div>
 
-                  {/* 1-Click Auto-fill Demo Code Helper */}
-                  <button
-                    type="button"
-                    onClick={() => setOtpCode('782941')}
-                    className={`w-full py-1.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      isDark 
-                        ? 'bg-emerald-950/40 hover:bg-emerald-900/40 border-emerald-800/60 text-emerald-300' 
-                        : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
-                    }`}
-                  >
-                    <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Auto-fill Demo Verification Code: <strong>782941</strong></span>
-                  </button>
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      disabled={resendCooldown > 0 || isLoading}
+                      onClick={handleSendOtp}
+                      className="text-xs font-semibold text-[#F4512A] hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer"
+                    >
+                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend Verification SMS'}
+                    </button>
+                  </div>
                 </div>
               )}
+
+              <div id="recaptcha-container" />
 
               <button
                 type="submit"
@@ -764,13 +877,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
         </div>
 
       </div>
-
-      {/* Google Sign-In Account Selector Modal / Dashboard */}
-      <GoogleSignInModal
-        isOpen={googleModalOpen}
-        onClose={() => setGoogleModalOpen(false)}
-        onSuccess={() => onSuccess?.()}
-      />
 
     </div>
   );

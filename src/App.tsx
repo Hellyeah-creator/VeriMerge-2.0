@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -33,8 +33,31 @@ function AppContent() {
   const [viewMode, setViewMode] = useState<'login' | 'dashboard' | 'platform'>('login');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authTab, setAuthTab] = useState<AuthTab>('login');
-  const { user, signOut } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isLoading,
+    signOut,
+    linkGuestWithGoogle,
+    linkGuestWithGithub,
+    resendVerificationEmail,
+  } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const [linkStatus, setLinkStatus] = useState<string | null>(null);
+
+  // Protect Operations Dashboard: redirect unauthenticated users to login
+  useEffect(() => {
+    if (!isLoading && viewMode === 'dashboard' && !isAuthenticated) {
+      setViewMode('login');
+    }
+  }, [isLoading, viewMode, isAuthenticated]);
+
+  // Restore authenticated session to Dashboard on initial load / OAuth redirect
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && viewMode === 'login') {
+      setViewMode('dashboard');
+    }
+  }, [isLoading, isAuthenticated, viewMode]);
 
   const handleOpenDemo = useCallback(() => {
     const demoElement = document.getElementById('interactive-demo');
@@ -47,6 +70,21 @@ function AppContent() {
     setAuthTab(tab);
     setAuthModalOpen(true);
   }, []);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#0D0F12] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F4512A] to-[#DC3E17] flex items-center justify-center text-white shadow-md animate-pulse">
+            <Layers className="w-5 h-5" />
+          </div>
+          <span className="text-xs font-mono text-[#737882] dark:text-[#8E95A2]">
+            Verifying Firebase session...
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   // 1. LOGIN PAGE VIEW
   if (viewMode === 'login') {
@@ -73,8 +111,8 @@ function AppContent() {
     );
   }
 
-  // 2. AUTHENTICATED DEDICATED DASHBOARD VIEW
-  if (viewMode === 'dashboard') {
+  // 2. AUTHENTICATED DEDICATED DASHBOARD VIEW (Protected)
+  if (viewMode === 'dashboard' && isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#0D0F12] text-[#121417] dark:text-[#F0F2F6] flex flex-col font-sans transition-colors duration-200">
         
@@ -112,15 +150,23 @@ function AppContent() {
             <div className="flex items-center gap-3">
               {/* Authenticated User Badge */}
               <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#FAF9F5] dark:bg-[#20252E] border border-[#E2DFD5] dark:border-white/10">
-                <div className="w-7 h-7 rounded-full bg-[#F4512A] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                  {user?.full_name ? user.full_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
-                </div>
+                {user?.avatar_url ? (
+                  <img
+                    src={user.avatar_url}
+                    alt={user.full_name || 'User avatar'}
+                    className="w-7 h-7 rounded-full object-cover shrink-0 border border-[#E2DFD5] dark:border-white/20"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#F4512A] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    {user?.full_name ? user.full_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
+                  </div>
+                )}
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-bold text-[#121417] dark:text-white max-w-[140px] truncate leading-tight">
                     {user?.full_name || user?.email || user?.phone || 'Operator'}
                   </span>
                   <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                    {user?.role || 'Verified Data Steward'}
+                    {user?.email || user?.phone || user?.role || 'Verified Data Steward'}
                   </span>
                 </div>
               </div>
@@ -165,6 +211,62 @@ function AppContent() {
 
         {/* Dashboard Main Workspace */}
         <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+          {/* Guest Account Upgrade / Email Verification Banner */}
+          {user?.isAnonymous && (
+            <div className="p-4 rounded-2xl bg-[#FFF8F5] dark:bg-[#201815] border border-[#F4512A]/30 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-left">
+                <div className="text-xs font-bold text-[#121417] dark:text-white">
+                  Guest Session Active (UID: <span className="font-mono text-[#F4512A]">{user.id.slice(0, 10)}...</span>)
+                </div>
+                <div className="text-xs text-[#555A64] dark:text-[#AEB4C2] mt-0.5">
+                  Link a permanent account to keep your workspace data and UID across sessions.
+                </div>
+                {linkStatus && (
+                  <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1">
+                    {linkStatus}
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={async () => {
+                    const res = await linkGuestWithGoogle();
+                    setLinkStatus(res.message || null);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1A1E26] border border-[#E2DFD5] dark:border-white/15 text-xs font-semibold text-[#121417] dark:text-white cursor-pointer"
+                >
+                  Link Google Account
+                </button>
+                <button
+                  onClick={async () => {
+                    const res = await linkGuestWithGithub();
+                    setLinkStatus(res.message || null);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1A1E26] border border-[#E2DFD5] dark:border-white/15 text-xs font-semibold text-[#121417] dark:text-white cursor-pointer"
+                >
+                  Link GitHub Account
+                </button>
+              </div>
+            </div>
+          )}
+
+          {user && !user.isAnonymous && user.email && user.emailVerified === false && (
+            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-amber-900 dark:text-amber-200">
+                Your email <strong>{user.email}</strong> is not yet verified. {linkStatus}
+              </div>
+              <button
+                onClick={async () => {
+                  const res = await resendVerificationEmail();
+                  setLinkStatus(res.message || null);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                Resend Verification Email
+              </button>
+            </div>
+          )}
           
           {/* Operations Console Section */}
           <div className="space-y-4">
@@ -305,9 +407,9 @@ function AppContent() {
       {/* Persistent Floating Switcher to easily view Login Webpage */}
       <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
         <button
-          onClick={() => setViewMode('dashboard')}
+          onClick={() => setViewMode(isAuthenticated ? 'dashboard' : 'login')}
           className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#121417]/90 hover:bg-[#FAF9F5] dark:hover:bg-[#121417] text-[#121417] dark:text-white text-xs font-bold shadow-xl border border-[#E2DFD5] dark:border-white/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
-          title="Open Operations Dashboard"
+          title={isAuthenticated ? "Open Operations Dashboard" : "Sign in to access Operations Dashboard"}
         >
           <LayoutDashboard className="w-4 h-4 text-[#F4512A]" />
           <span>Operations Dashboard</span>

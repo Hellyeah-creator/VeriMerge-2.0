@@ -95,18 +95,16 @@ export default function AuthModal({
         }
       } else if (activeTab === 'phone_otp') {
         if (!otpSent) {
-          const res = await requestOtp(phone);
+          const cleanPhone = phone.startsWith('+') ? phone.replace(/[^\d+]/g, '') : `+${phone.replace(/\D/g, '')}`;
+          const res = await requestOtp(cleanPhone, 'modal-recaptcha-container');
           if (res.success) {
             setOtpSent(true);
             setSuccessMessage(res.message || 'Verification code sent.');
-            if (res.demoOtp) {
-              setDemoCodeNotice(`Demo code: ${res.demoOtp}`);
-            }
           } else {
             setErrorMessage(res.message || 'Unable to send OTP.');
           }
         } else {
-          const res = await verifyOtp(phone, otpCode);
+          const res = await verifyOtp(otpCode);
           if (res.success) {
             setSuccessMessage('Phone verified successfully!');
             setTimeout(() => {
@@ -406,7 +404,7 @@ export default function AuthModal({
                       type="text"
                       required
                       maxLength={6}
-                      placeholder="782941"
+                      placeholder="123456"
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value)}
                       className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-[#161A22] border border-[#E2DFD5] dark:border-[#2A313F] text-sm tracking-widest text-[#121417] dark:text-white focus:outline-hidden focus:border-[#F4512A] focus:ring-1 focus:ring-[#F4512A] transition-all font-mono text-center"
@@ -414,6 +412,7 @@ export default function AuthModal({
                   </div>
                 </div>
               )}
+              <div id="modal-recaptcha-container" />
             </>
           )}
 
