@@ -20,7 +20,14 @@ import {
   type ConfirmationResult,
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db, googleProvider, githubProvider, isFirebaseConfigured } from '../lib/firebase';
+import {
+  auth,
+  db,
+  googleProvider,
+  githubProvider,
+  isFirebaseConfigured,
+  getFirebaseDiagnosticMessage,
+} from '../lib/firebase';
 
 export interface UserProfile {
   id: string;
@@ -98,9 +105,11 @@ function mapFirebaseError(err: any): string {
     case 'auth/network-request-failed':
       return 'Network error. Please check your internet connection and try again.';
     case 'auth/operation-not-allowed':
-      return 'This sign-in method is not enabled in Firebase Console.';
+      return 'This sign-in provider is not enabled or OAuth credentials are missing in Firebase Console.';
     case 'auth/unauthorized-domain':
-      return 'This domain is not authorized in Firebase Authentication settings.';
+      return `Domain "${typeof window !== 'undefined' ? window.location.hostname : 'this domain'}" is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`;
+    case 'auth/invalid-api-key':
+      return 'Invalid Firebase API key. Verify VITE_FIREBASE_API_KEY in your environment configuration.';
     default:
       return err?.message || 'Authentication failed. Please try again.';
   }
@@ -210,7 +219,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 1. Email/Password Login
   const login = useCallback(async (email: string, pass: string): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), pass);
       setFirebaseUser(cred.user);
@@ -229,7 +238,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 2. Email/Password Registration
   const signup = useCallback(async (email: string, pass: string, fullName: string): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       if (fullName.trim()) {
@@ -266,7 +275,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 3. Forgot Password / Reset Email
   const resetPassword = useCallback(async (email: string): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       await sendPasswordResetEmail(auth, email.trim());
       return {
@@ -281,7 +290,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // 4. Phone OTP Request with reCAPTCHA
   const requestOtp = useCallback(
     async (phone: string, recaptchaContainerId = 'recaptcha-container'): Promise<AuthActionResult> => {
-      if (!auth) return { success: false, message: 'Firebase is not configured.' };
+      if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
       try {
         if (recaptchaVerifierRef.current) {
           try {
@@ -341,7 +350,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 6. Google OAuth Sign-In
   const loginWithGoogle = useCallback(async (): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       setFirebaseUser(cred.user);
@@ -361,7 +370,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 7. GitHub OAuth Sign-In
   const loginWithGithub = useCallback(async (): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       const cred = await signInWithPopup(auth, githubProvider);
       setFirebaseUser(cred.user);
@@ -381,7 +390,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 8. Anonymous Guest Sign-In
   const continueAsGuest = useCallback(async (): Promise<AuthActionResult> => {
-    if (!auth) return { success: false, message: 'Firebase is not configured.' };
+    if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
       const cred = await signInAnonymously(auth);
       setFirebaseUser(cred.user);
