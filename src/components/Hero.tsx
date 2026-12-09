@@ -154,18 +154,7 @@ export default function Hero({ onOpenDemo, onOpenAuth }: HeroProps) {
               className="relative rounded-2xl bg-white dark:bg-[#14171D] border border-[#E2DFD5] dark:border-[#262B34] shadow-xl p-5 sm:p-6 overflow-hidden glow-orange-subtle transition-colors"
             >
               {/* Header Bar of Animation Card */}
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#EFECE3] dark:border-[#242A34]">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                  </div>
-                  <span className="text-xs font-mono font-medium text-[#7A808C] dark:text-[#8E95A2] pl-2 border-l border-[#E5E2D8] dark:border-[#2A313E]">
-                    pipeline: reconcile.stream::live
-                  </span>
-                </div>
-
+              <div className="flex items-center justify-end pb-4 mb-5 border-b border-[#EFECE3] dark:border-[#242A34]">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setIsPlaying(!isPlaying)}
