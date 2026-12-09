@@ -296,23 +296,23 @@ export default function EvidenceTrustSection() {
 
         {/* Tab 3: Visual Cryptographic Audit Certificate (Zero Code) */}
         {activeEvidenceTab === 'auditCertificate' && (
-          <div className="rounded-2xl bg-[#14171D] text-white p-6 sm:p-10 border border-[#2B303A] shadow-2xl max-w-4xl mx-auto text-left relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#F4512A]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="rounded-2xl bg-white dark:bg-[#14171D] text-[#121417] dark:text-white p-6 sm:p-10 border border-[#E2DFD5] dark:border-[#2B303A] shadow-xl dark:shadow-2xl max-w-4xl mx-auto text-left relative overflow-hidden transition-colors">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#F4512A]/5 dark:bg-[#F4512A]/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Certificate Header Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#2B313D] gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#EAE7DF] dark:border-[#2B313D] gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F4512A] to-[#C93310] flex items-center justify-center text-white shadow-md">
                   <Award className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-xs font-mono font-bold text-emerald-400 tracking-wider uppercase">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                    <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase">
                       Official Cryptographic Ledger Certificate
                     </span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-white mt-0.5">
+                  <h3 className="text-xl font-extrabold text-[#121417] dark:text-white mt-0.5">
                     Attestation of Golden Record Authenticity
                   </h3>
                 </div>
@@ -320,62 +320,62 @@ export default function EvidenceTrustSection() {
 
               <button
                 onClick={handleVerifyAttestation}
-                className="px-4 py-2.5 rounded-xl bg-[#242A34] hover:bg-[#303846] text-xs font-semibold text-[#E0E4EE] flex items-center gap-2 transition-all cursor-pointer border border-[#3A4354] shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-[#FAF9F5] dark:bg-[#242A34] hover:bg-[#EFECE3] dark:hover:bg-[#303846] text-xs font-semibold text-[#121417] dark:text-[#E0E4EE] flex items-center gap-2 transition-all cursor-pointer border border-[#E2DFD5] dark:border-[#3A4354] shrink-0"
               >
-                {verifiedToast ? <Check className="w-4 h-4 text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-[#F4512A]" />}
+                {verifiedToast ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-[#F4512A]" />}
                 <span>{verifiedToast ? 'Ledger Verified!' : 'Verify Attestation'}</span>
               </button>
             </div>
 
             {/* Structured Certificate Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Certificate Serial Number
                 </span>
-                <span className="text-xs font-mono font-bold text-white">
+                <span className="text-xs font-mono font-bold text-[#121417] dark:text-white">
                   CERT-VM-2026-8941A
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Ledger Seal Timestamp
                 </span>
-                <span className="text-xs font-mono font-bold text-white">
+                <span className="text-xs font-mono font-bold text-[#121417] dark:text-white">
                   2026-09-08 18:32:01 UTC
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Reconciliation Engine
                 </span>
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-bold text-[#121417] dark:text-white">
                   Bayesian Field Fusion v4.2
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Verified Entity Identity
                 </span>
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-bold text-[#121417] dark:text-white">
                   Rahul Sharma (CUST-89410)
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Lineage Sources Corroborated
                 </span>
-                <span className="text-xs font-mono font-bold text-emerald-400">
+                <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
                   3 of 3 Feeds Verified
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1B1F27] border border-[#2B313E]">
-                <span className="text-[10px] uppercase font-bold text-[#8A919E] block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1B1F27] border border-[#E8E5DC] dark:border-[#2B313E]">
+                <span className="text-[10px] uppercase font-bold text-[#737882] dark:text-[#8A919E] block mb-1">
                   Consensus Confidence
                 </span>
                 <span className="text-xs font-mono font-bold text-[#F4512A]">
@@ -385,38 +385,38 @@ export default function EvidenceTrustSection() {
             </div>
 
             {/* Cryptographic SHA-256 Fingerprint */}
-            <div className="p-4 rounded-xl bg-[#101216] border border-[#262C36] mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A919E] flex items-center gap-1.5">
+            <div className="p-4 rounded-xl bg-[#FAF9F5] dark:bg-[#101216] border border-[#E8E5DC] dark:border-[#262C36] mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#666B75] dark:text-[#8A919E] flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-[#F4512A]" />
                   Cryptographic SHA-256 Merkle Evidence Seal
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                   Immutable Anchored Proof
                 </span>
               </div>
-              <div className="font-mono text-xs text-[#D8DCE5] break-all bg-[#171A20] p-3 rounded-lg border border-[#242A34]">
+              <div className="font-mono text-xs text-[#2B2F36] dark:text-[#D8DCE5] break-all bg-[#F2F0EA] dark:bg-[#171A20] p-3 rounded-lg border border-[#E2DFD5] dark:border-[#242A34]">
                 7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069
               </div>
             </div>
 
             {/* Regulatory Compliance Badges */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#292F3B] text-xs text-[#8E95A2]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#EAE7DF] dark:border-[#292F3B] text-xs text-[#666B75] dark:text-[#8E95A2]">
               <div className="flex flex-wrap items-center gap-4">
-                <span className="flex items-center gap-1.5 text-white font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span className="flex items-center gap-1.5 text-[#121417] dark:text-white font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   SOC 2 Type II Certified
                 </span>
-                <span className="flex items-center gap-1.5 text-white font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span className="flex items-center gap-1.5 text-[#121417] dark:text-white font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   HIPAA Security Compliant
                 </span>
-                <span className="flex items-center gap-1.5 text-white font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span className="flex items-center gap-1.5 text-[#121417] dark:text-white font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   GDPR Article 22 Explanation Guaranteed
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-[#A6ACBA]">
+              <span className="font-mono text-[11px] text-[#666B75] dark:text-[#A6ACBA]">
                 Anchor Block #184,920
               </span>
             </div>

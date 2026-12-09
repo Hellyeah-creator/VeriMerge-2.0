@@ -62,7 +62,7 @@ function AppContent() {
         <div className="fixed bottom-4 right-4 z-50">
           <button
             onClick={() => setViewMode('platform')}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#121417]/90 hover:bg-[#121417] text-white text-xs font-semibold backdrop-blur-md shadow-lg border border-white/20 transition-all hover:scale-105 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-[#121417]/90 hover:bg-[#FAF9F5] dark:hover:bg-[#121417] text-[#121417] dark:text-white text-xs font-semibold backdrop-blur-md shadow-lg border border-[#E2DFD5] dark:border-white/20 transition-all hover:scale-105 cursor-pointer"
             title="Preview Platform"
           >
             <LayoutDashboard className="w-3.5 h-3.5 text-[#F4512A]" />
@@ -79,7 +79,7 @@ function AppContent() {
       <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#0D0F12] text-[#121417] dark:text-[#F0F2F6] flex flex-col font-sans transition-colors duration-200">
         
         {/* Top Enterprise Control Bar */}
-        <header className="sticky top-0 z-50 bg-[#16191F] text-white border-b border-[#2C313B] shadow-md">
+        <header className="sticky top-0 z-50 bg-white dark:bg-[#16191F] text-[#121417] dark:text-white border-b border-[#E2DFD5] dark:border-[#2C313B] shadow-xs dark:shadow-md transition-colors">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             
             {/* Logo & Operational Status */}
@@ -93,17 +93,17 @@ function AppContent() {
                   <Layers className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-base font-bold tracking-tight text-white flex items-center gap-1 leading-none">
+                  <span className="text-base font-bold tracking-tight text-[#121417] dark:text-white flex items-center gap-1 leading-none">
                     Veri<span className="text-[#F4512A]">Merge</span>
                   </span>
-                  <span className="text-[9px] font-semibold uppercase tracking-widest text-[#8E95A2]">
+                  <span className="text-[9px] font-semibold uppercase tracking-widest text-[#737882] dark:text-[#8E95A2]">
                     Operations Console
                   </span>
                 </div>
               </button>
 
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 text-xs font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 text-xs font-mono">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                 <span>Cluster Online (99.99% SLA)</span>
               </div>
             </div>
@@ -111,15 +111,15 @@ function AppContent() {
             {/* User Profile & Workspace Switchers */}
             <div className="flex items-center gap-3">
               {/* Authenticated User Badge */}
-              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#20252E] border border-white/10">
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#FAF9F5] dark:bg-[#20252E] border border-[#E2DFD5] dark:border-white/10">
                 <div className="w-7 h-7 rounded-full bg-[#F4512A] text-white flex items-center justify-center text-xs font-bold shrink-0">
                   {user?.full_name ? user.full_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
                 </div>
                 <div className="flex flex-col text-left">
-                  <span className="text-xs font-bold text-white max-w-[140px] truncate leading-tight">
+                  <span className="text-xs font-bold text-[#121417] dark:text-white max-w-[140px] truncate leading-tight">
                     {user?.full_name || user?.email || user?.phone || 'Operator'}
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-semibold">
+                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
                     {user?.role || 'Verified Data Steward'}
                   </span>
                 </div>
@@ -129,7 +129,7 @@ function AppContent() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#20252E] hover:bg-[#282E39] border border-white/10 text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-[#FAF9F5] dark:bg-[#20252E] hover:bg-[#EFECE3] dark:hover:bg-[#282E39] border border-[#E2DFD5] dark:border-white/10 text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer"
                 title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
                 aria-label="Toggle theme"
               >
@@ -139,7 +139,7 @@ function AppContent() {
               {/* Explore Landing Page */}
               <button
                 onClick={() => setViewMode('platform')}
-                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#20252E] hover:bg-[#282E39] border border-white/10 text-xs font-semibold text-white/90 transition-colors cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF9F5] dark:bg-[#20252E] hover:bg-[#EFECE3] dark:hover:bg-[#282E39] border border-[#E2DFD5] dark:border-white/10 text-xs font-semibold text-[#121417] dark:text-white/90 transition-colors cursor-pointer"
                 title="Browse marketing website"
               >
                 <Globe className="w-3.5 h-3.5 text-[#F4512A]" />
@@ -152,7 +152,7 @@ function AppContent() {
                   await signOut();
                   setViewMode('login');
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-800/60 text-red-300 text-xs font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/60 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs font-semibold transition-colors cursor-pointer"
                 title="Sign out of workspace"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ function AppContent() {
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
           <button
             onClick={() => setViewMode('platform')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1A1D21] hover:bg-[#242930] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#1A1D21] hover:bg-[#FAF9F5] dark:hover:bg-[#242930] text-[#121417] dark:text-white text-xs font-bold shadow-xl border border-[#E2DFD5] dark:border-white/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
             title="Explore Landing Page"
           >
             <Globe className="w-4 h-4 text-[#F4512A]" />
@@ -224,9 +224,9 @@ function AppContent() {
       
       {/* Top Banner indicating active session */}
       {user && (
-        <div className="bg-gradient-to-r from-[#141211] via-[#241714] to-[#381B14] border-b border-[#F4512A]/30 text-white text-xs py-2 px-4 flex items-center justify-between z-50">
+        <div className="bg-[#FFF3EF] dark:bg-gradient-to-r dark:from-[#141211] dark:via-[#241714] dark:to-[#381B14] border-b border-[#F4512A]/25 dark:border-[#F4512A]/30 text-[#121417] dark:text-white text-xs py-2 px-4 flex items-center justify-between z-50 transition-colors">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>
               Signed in as <strong>{user.full_name || user.email || user.phone || 'Operator'}</strong> ({user.role || 'Data Steward'})
             </span>
@@ -241,7 +241,7 @@ function AppContent() {
             </button>
             <button
               onClick={() => setViewMode('login')}
-              className="text-xs font-semibold underline text-[#FF8566] hover:text-white cursor-pointer"
+              className="text-xs font-semibold underline text-[#D9401B] dark:text-[#FF8566] hover:text-[#121417] dark:hover:text-white cursor-pointer"
             >
               Switch Account
             </button>
@@ -250,7 +250,7 @@ function AppContent() {
                 await signOut();
                 setViewMode('login');
               }}
-              className="text-xs font-semibold bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-sm cursor-pointer"
+              className="text-xs font-semibold bg-[#121417]/10 dark:bg-white/20 hover:bg-[#121417]/20 dark:hover:bg-white/30 px-2 py-0.5 rounded-sm cursor-pointer"
             >
               Sign Out
             </button>
@@ -306,7 +306,7 @@ function AppContent() {
       <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
         <button
           onClick={() => setViewMode('dashboard')}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#121417]/90 hover:bg-[#121417] text-white text-xs font-bold shadow-xl border border-white/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#121417]/90 hover:bg-[#FAF9F5] dark:hover:bg-[#121417] text-[#121417] dark:text-white text-xs font-bold shadow-xl border border-[#E2DFD5] dark:border-white/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
           title="Open Operations Dashboard"
         >
           <LayoutDashboard className="w-4 h-4 text-[#F4512A]" />

@@ -303,16 +303,16 @@ export default function InteractiveReconciler() {
               className="mt-8 space-y-6"
             >
               {/* Output Header Summary */}
-              <div className="p-5 rounded-2xl bg-[#121417] dark:bg-[#0A0C0E] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#2B303A] text-left">
+              <div className="p-5 rounded-2xl bg-[#FAF9F5] dark:bg-[#0A0C0E] text-[#121417] dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#E2DFD5] dark:border-[#2B303A] text-left transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#F4512A] flex items-center justify-center">
                     <ShieldCheck className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h4 className="text-base font-bold text-white">
+                    <h4 className="text-base font-bold text-[#121417] dark:text-white">
                       Reconciliation Complete: {reconciledResults.length} Golden Entities Synthesized
                     </h4>
-                    <span className="text-xs text-[#9DA3B0] font-mono">
+                    <span className="text-xs text-[#555A64] dark:text-[#9DA3B0] font-mono">
                       file: {fileName || "dataset.json"} • verified SHA-256 seal
                     </span>
                   </div>
@@ -331,7 +331,7 @@ export default function InteractiveReconciler() {
                       setReconciledResults(null);
                       setFileName(null);
                     }}
-                    className="px-3 py-2 rounded-xl bg-[#242932] hover:bg-[#313742] text-xs font-semibold text-[#D4D8E2] transition-colors cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#242932] hover:bg-[#EFECE3] dark:hover:bg-[#313742] text-xs font-semibold text-[#555A64] dark:text-[#D4D8E2] border border-[#E2DFD5] dark:border-transparent transition-colors cursor-pointer"
                   >
                     Clear
                   </button>

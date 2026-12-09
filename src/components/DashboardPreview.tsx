@@ -51,23 +51,23 @@ export default function DashboardPreview() {
         <div className="rounded-3xl bg-white dark:bg-[#14171D] border border-[#E2DFD5] dark:border-[#262C38] shadow-2xl overflow-hidden text-left transition-colors">
           
           {/* Top Dashboard Nav Bar */}
-          <div className="px-6 py-4 bg-[#1A1D21] dark:bg-[#0E1116] text-white flex flex-wrap items-center justify-between gap-4 border-b border-[#2C313B]">
+          <div className="px-6 py-4 bg-[#FAF9F5] dark:bg-[#0E1116] text-[#121417] dark:text-white flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE7DF] dark:border-[#2C313B] transition-colors">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-[#F4512A]" />
-                <span className="font-bold text-sm tracking-tight text-white">VeriMerge Operations Console</span>
+                <span className="font-bold text-sm tracking-tight text-[#121417] dark:text-white">VeriMerge Operations Console</span>
               </div>
-              <span className="hidden sm:inline-block text-xs font-mono text-[#8C93A0] px-2 py-0.5 rounded bg-[#242932]">
+              <span className="hidden sm:inline-block text-xs font-mono text-[#555A64] dark:text-[#8C93A0] px-2 py-0.5 rounded bg-[#EFECE3] dark:bg-[#242932]">
                 cluster::prod-us-east-1
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 text-xs font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/80 text-xs font-mono">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                 <span>Engine Healthy (99.99% SLA)</span>
               </div>
-              <span className="text-xs text-[#8C93A0] font-mono hidden md:inline">
+              <span className="text-xs text-[#737882] dark:text-[#8C93A0] font-mono hidden md:inline">
                 Synced 4s ago
               </span>
             </div>
