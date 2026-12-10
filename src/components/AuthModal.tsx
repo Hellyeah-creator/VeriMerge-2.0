@@ -4,18 +4,16 @@ import {
   Mail, 
   Lock, 
   User, 
-  Phone, 
   ArrowRight, 
   ShieldCheck, 
   AlertCircle, 
   CheckCircle2, 
   Sparkles,
-  KeyRound,
   RotateCw
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export type AuthTab = 'login' | 'signup' | 'forgot_password' | 'phone_otp';
+export type AuthTab = 'login' | 'signup' | 'forgot_password';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -30,7 +28,7 @@ export default function AuthModal({
   initialTab = 'login',
   onAuthenticatedSuccess,
 }: AuthModalProps) {
-  const { login, signup, resetPassword, requestOtp, verifyOtp, user, signOut } = useAuth();
+  const { login, signup, resetPassword, user, signOut } = useAuth();
   
   const [activeTab, setActiveTab] = useState<AuthTab>(initialTab);
 
@@ -38,10 +36,6 @@ export default function AuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('+1 (555) 019-2834');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [demoCodeNotice, setDemoCodeNotice] = useState<string | null>(null);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -52,8 +46,6 @@ export default function AuthModal({
     setActiveTab(tab);
     setErrorMessage(null);
     setSuccessMessage(null);
-    setOtpSent(false);
-    setDemoCodeNotice(null);
   };
 
   // Form submission handler
@@ -92,28 +84,6 @@ export default function AuthModal({
           setSuccessMessage(res.message || 'Password reset link dispatched.');
         } else {
           setErrorMessage(res.message || 'Unable to process reset request.');
-        }
-      } else if (activeTab === 'phone_otp') {
-        if (!otpSent) {
-          const cleanPhone = phone.startsWith('+') ? phone.replace(/[^\d+]/g, '') : `+${phone.replace(/\D/g, '')}`;
-          const res = await requestOtp(cleanPhone, 'modal-recaptcha-container');
-          if (res.success) {
-            setOtpSent(true);
-            setSuccessMessage(res.message || 'Verification code sent.');
-          } else {
-            setErrorMessage(res.message || 'Unable to send OTP.');
-          }
-        } else {
-          const res = await verifyOtp(otpCode);
-          if (res.success) {
-            setSuccessMessage('Phone verified successfully!');
-            setTimeout(() => {
-              onAuthenticatedSuccess?.();
-              onClose();
-            }, 1000);
-          } else {
-            setErrorMessage(res.message || 'Invalid verification code.');
-          }
         }
       }
     } catch (err: any) {
@@ -185,7 +155,7 @@ export default function AuthModal({
           )}
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-4 gap-1 p-1 mt-4 rounded-xl bg-[#EFECE3] dark:bg-[#1A1E26] text-xs font-semibold">
+          <div className="grid grid-cols-3 gap-1 p-1 mt-4 rounded-xl bg-[#EFECE3] dark:bg-[#1A1E26] text-xs font-semibold">
             <button
               type="button"
               onClick={() => handleTabChange('login')}
@@ -207,17 +177,6 @@ export default function AuthModal({
               }`}
             >
               Sign Up
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange('phone_otp')}
-              className={`py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
-                activeTab === 'phone_otp'
-                  ? 'bg-white dark:bg-[#101318] text-[#121417] dark:text-white shadow-2xs font-bold'
-                  : 'text-[#636873] dark:text-[#AEB4C2] hover:text-[#121417] dark:hover:text-white'
-              }`}
-            >
-              Phone OTP
             </button>
             <button
               type="button"
@@ -249,11 +208,6 @@ export default function AuthModal({
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
               <div>
                 <span className="font-semibold block">{successMessage}</span>
-                {demoCodeNotice && (
-                  <span className="mt-1 font-mono text-[11px] block bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded w-fit">
-                    {demoCodeNotice}
-                  </span>
-                )}
               </div>
             </div>
           )}
@@ -264,7 +218,7 @@ export default function AuthModal({
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#121417] dark:text-[#E2E6EE] flex items-center justify-between">
                   <span>Work Email</span>
-                  <span className="text-[10px] text-[#737882]">SSO or Supabase Auth</span>
+                  <span className="text-[10px] text-[#737882]">Firebase Auth</span>
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-[#858B96] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -364,58 +318,6 @@ export default function AuthModal({
             </>
           )}
 
-          {/* TAB 3: PHONE OTP */}
-          {activeTab === 'phone_otp' && (
-            <>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#121417] dark:text-[#E2E6EE] flex items-center justify-between">
-                  <span>Mobile Phone</span>
-                  <span className="text-[10px] text-[#737882]">SMS Verification</span>
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-[#858B96] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    required
-                    disabled={otpSent}
-                    placeholder="+1 (555) 019-2834"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-[#161A22] border border-[#E2DFD5] dark:border-[#2A313F] text-xs text-[#121417] dark:text-white focus:outline-hidden focus:border-[#F4512A] focus:ring-1 focus:ring-[#F4512A] disabled:opacity-60 transition-all font-mono"
-                  />
-                </div>
-              </div>
-
-              {otpSent && (
-                <div className="space-y-1.5 animate-in fade-in">
-                  <label className="text-xs font-semibold text-[#121417] dark:text-[#E2E6EE] flex items-center justify-between">
-                    <span>Enter 6-Digit Code</span>
-                    <button
-                      type="button"
-                      onClick={() => setOtpSent(false)}
-                      className="text-[10px] text-[#F4512A] hover:underline cursor-pointer"
-                    >
-                      Change Number
-                    </button>
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#858B96] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      maxLength={6}
-                      placeholder="123456"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-[#161A22] border border-[#E2DFD5] dark:border-[#2A313F] text-sm tracking-widest text-[#121417] dark:text-white focus:outline-hidden focus:border-[#F4512A] focus:ring-1 focus:ring-[#F4512A] transition-all font-mono text-center"
-                    />
-                  </div>
-                </div>
-              )}
-              <div id="modal-recaptcha-container" />
-            </>
-          )}
-
           {/* TAB 4: FORGOT PASSWORD */}
           {activeTab === 'forgot_password' && (
             <>
@@ -460,11 +362,6 @@ export default function AuthModal({
             ) : activeTab === 'signup' ? (
               <>
                 <span>Create Account</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            ) : activeTab === 'phone_otp' ? (
-              <>
-                <span>{otpSent ? 'Confirm Code' : 'Send Phone OTP'}</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             ) : (

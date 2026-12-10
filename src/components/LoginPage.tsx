@@ -1,11 +1,9 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, FormEvent } from 'react';
 import { 
   User, 
   Mail, 
-  Phone, 
   ArrowRight, 
   Lock, 
-  KeyRound, 
   RotateCw, 
   AlertCircle, 
   CheckCircle2, 
@@ -32,18 +30,7 @@ interface LoginPageProps {
   onBackToApp?: () => void;
 }
 
-type AuthMode = 'default' | 'email' | 'phone';
-
-const COUNTRY_CODES = [
-  { code: '+1', label: 'US/CA (+1)' },
-  { code: '+91', label: 'IN (+91)' },
-  { code: '+44', label: 'UK (+44)' },
-  { code: '+61', label: 'AU (+61)' },
-  { code: '+49', label: 'DE (+49)' },
-  { code: '+33', label: 'FR (+33)' },
-  { code: '+81', label: 'JP (+81)' },
-  { code: '+65', label: 'SG (+65)' },
-];
+type AuthMode = 'default' | 'email';
 
 export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }: LoginPageProps) {
   const { theme, isDark, toggleTheme } = useTheme();
@@ -51,8 +38,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
     login, 
     signup, 
     resetPassword,
-    requestOtp, 
-    verifyOtp, 
     loginWithGoogle, 
     loginWithGithub,
     continueAsGuest,
@@ -67,23 +52,10 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
-  const [phone, setPhone] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setInterval(() => {
-      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [resendCooldown]);
 
   // 1. Handle Google OAuth Login
   const handleGoogleLogin = async () => {
@@ -199,64 +171,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
     }
   };
 
-  // 4. Handle Phone OTP Request & Verify
-  const formatE164Phone = () => {
-    const digits = phone.replace(/\D/g, '');
-    return `${countryCode}${digits}`;
-  };
-
-  const handleSendOtp = async () => {
-    const fullPhoneNumber = formatE164Phone();
-    if (fullPhoneNumber.length < 8) {
-      setErrorMessage('Please enter a valid mobile number.');
-      return;
-    }
-    setIsLoading(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-    try {
-      const res = await requestOtp(fullPhoneNumber, 'recaptcha-container');
-      if (res.success) {
-        setOtpSent(true);
-        setResendCooldown(60);
-        setSuccessMessage(res.message || `Verification SMS sent to ${fullPhoneNumber}.`);
-      } else {
-        setErrorMessage(res.message || 'Failed to send OTP.');
-      }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Network error occurred.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handlePhoneSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!otpSent) {
-      await handleSendOtp();
-      return;
-    }
-
-    setIsLoading(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-    try {
-      const res = await verifyOtp(otpCode);
-      if (res.success) {
-        setSuccessMessage('Phone verified! Loading workspace dashboard...');
-        setTimeout(() => {
-          onSuccess?.();
-        }, 500);
-      } else {
-        setErrorMessage(res.message || 'Invalid verification code.');
-      }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Network error occurred.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className={`min-h-screen w-full flex flex-col lg:flex-row font-sans antialiased transition-colors duration-300 selection:bg-[#F4512A]/25 selection:text-[#F4512A] ${
       isDark ? 'bg-[#0C0E12] text-white' : 'bg-[#FAF9F5] text-[#121417]'
@@ -351,17 +265,13 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
             }`}>
               {mode === 'email' 
                 ? (isSignUp ? 'Create your account' : 'Sign in with mail')
-                : mode === 'phone'
-                  ? 'Sign in with phone'
-                  : 'Welcome back'
+                : 'Welcome back'
               }
             </h1>
             <p className={`text-sm sm:text-[15px] ${isDark ? 'text-stone-400' : 'text-[#6B7280]'}`}>
               {mode === 'email'
                 ? 'Access your Golden Records and reconciliation pipelines'
-                : mode === 'phone'
-                  ? 'Enter your mobile number to receive a secure login code'
-                  : 'Continue to your VeriMerge workspace'
+                : 'Continue to your VeriMerge workspace'
               }
             </p>
           </div>
@@ -471,26 +381,7 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                 <span>Continue with mail</span>
               </button>
 
-              {/* 3. Continue with phone number */}
-              <button
-                type="button"
-                onClick={() => {
-                  setErrorMessage(null);
-                  setSuccessMessage(null);
-                  setMode('phone');
-                }}
-                id="login-btn-phone"
-                className={`w-full py-3.5 px-5 rounded-2xl font-semibold text-sm sm:text-[15px] flex items-center justify-center gap-3 transition-all border shadow-xs hover:shadow-sm cursor-pointer ${
-                  isDark
-                    ? 'bg-[#151921] hover:bg-[#1C222E] border-white/10 hover:border-white/20 text-white'
-                    : 'bg-white hover:bg-stone-50/90 border-stone-200 hover:border-stone-300 text-[#1F2937]'
-                }`}
-              >
-                <Phone className={`w-5 h-5 ${isDark ? 'text-stone-400' : 'text-gray-500'}`} />
-                <span>Continue with phone number</span>
-              </button>
-
-              {/* 4. Continue as guest */}
+              {/* 3. Continue as guest */}
               <div className="pt-2">
                 <button
                   type="button"
@@ -641,130 +532,6 @@ export default function LoginPage({ onSuccess, onContinueAsGuest, onBackToApp }:
                   }
                 </button>
               </div>
-            </form>
-          )}
-
-          {/* ========================================================= */}
-          {/* VIEW 3: PHONE NUMBER & OTP VERIFICATION                  */}
-          {/* ========================================================= */}
-          {mode === 'phone' && (
-            <form onSubmit={handlePhoneSubmit} className="space-y-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('default');
-                  setOtpSent(false);
-                }}
-                className={`text-xs font-semibold flex items-center gap-1 mb-2 cursor-pointer transition-colors ${
-                  isDark ? 'text-stone-400 hover:text-white' : 'text-gray-500 hover:text-gray-900'
-                }`}
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>All sign in options</span>
-              </button>
-
-              <div className="space-y-1.5">
-                <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Mobile Phone Number</label>
-                <div className="flex gap-2">
-                  {/* Country Code Selector */}
-                  <select
-                    value={countryCode}
-                    disabled={otpSent}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    aria-label="Country Code"
-                    className={`w-28 px-2.5 py-3 rounded-xl border text-xs font-semibold focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all cursor-pointer ${
-                      isDark 
-                        ? 'bg-[#151921] border-white/15 text-white disabled:bg-white/5' 
-                        : 'bg-white border-stone-200 text-stone-900 disabled:bg-gray-50'
-                    }`}
-                  >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={c.code} value={c.code} className={isDark ? 'bg-[#151921]' : 'bg-white'}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="relative flex-1">
-                    <Phone className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-stone-500' : 'text-gray-400'}`} />
-                    <input
-                      type="tel"
-                      required
-                      disabled={otpSent}
-                      placeholder="(555) 234-8901"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all font-mono ${
-                        isDark 
-                          ? 'bg-[#151921] border-white/15 text-white placeholder-stone-500 disabled:bg-white/5' 
-                          : 'bg-white border-stone-200 text-stone-900 placeholder-stone-400 disabled:bg-gray-50'
-                      }`}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {otpSent && (
-                <div className="space-y-2 animate-in fade-in">
-                  <div className="flex items-center justify-between">
-                    <label className={`text-xs font-semibold ${isDark ? 'text-stone-300' : 'text-gray-700'}`}>Enter 6-Digit SMS Code</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOtpSent(false);
-                        setOtpCode('');
-                      }}
-                      className="text-xs text-[#F4512A] hover:underline cursor-pointer"
-                    >
-                      Change Number
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <KeyRound className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-stone-500' : 'text-gray-400'}`} />
-                    <input
-                      type="text"
-                      required
-                      maxLength={6}
-                      placeholder="123456"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border text-base tracking-widest text-center font-mono focus:outline-hidden focus:border-[#F4512A] focus:ring-2 focus:ring-[#F4512A]/20 transition-all ${
-                        isDark 
-                          ? 'bg-[#151921] border-white/15 text-white' 
-                          : 'bg-white border-stone-200 text-stone-900'
-                      }`}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-end">
-                    <button
-                      type="button"
-                      disabled={resendCooldown > 0 || isLoading}
-                      onClick={handleSendOtp}
-                      className="text-xs font-semibold text-[#F4512A] hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer"
-                    >
-                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend Verification SMS'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div id="recaptcha-container" />
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#F4512A] hover:bg-[#E0421C] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-50 mt-4"
-              >
-                {isLoading ? (
-                  <RotateCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <span>{otpSent ? 'Confirm Code & Open Dashboard' : 'Send Verification SMS'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
             </form>
           )}
 

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -10,14 +10,11 @@ import {
   signInWithRedirect,
   getRedirectResult,
   signInAnonymously,
-  signInWithPhoneNumber,
-  RecaptchaVerifier,
   linkWithPopup,
   linkWithCredential,
   EmailAuthProvider,
   signOut as firebaseSignOut,
   type User as FirebaseUser,
-  type ConfirmationResult,
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
@@ -57,8 +54,6 @@ export interface AuthContextType {
   signup: (email: string, pass: string, fullName: string) => Promise<AuthActionResult>;
   resendVerificationEmail: () => Promise<AuthActionResult>;
   resetPassword: (email: string) => Promise<AuthActionResult>;
-  requestOtp: (phone: string, recaptchaContainerId?: string) => Promise<AuthActionResult>;
-  verifyOtp: (code: string) => Promise<AuthActionResult>;
   loginWithGoogle: () => Promise<AuthActionResult>;
   loginWithGithub: () => Promise<AuthActionResult>;
   continueAsGuest: () => Promise<AuthActionResult>;
@@ -169,8 +164,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const confirmationResultRef = useRef<ConfirmationResult | null>(null);
-  const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
@@ -197,14 +190,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return () => {
       unsubscribe();
-      if (recaptchaVerifierRef.current) {
-        try {
-          recaptchaVerifierRef.current.clear();
-        } catch {
-          // ignore
-        }
-        recaptchaVerifierRef.current = null;
-      }
     };
   }, []);
 
@@ -287,68 +272,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  // 4. Phone OTP Request with reCAPTCHA
-  const requestOtp = useCallback(
-    async (phone: string, recaptchaContainerId = 'recaptcha-container'): Promise<AuthActionResult> => {
-      if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
-      try {
-        if (recaptchaVerifierRef.current) {
-          try {
-            recaptchaVerifierRef.current.clear();
-          } catch {
-            // ignore
-          }
-          recaptchaVerifierRef.current = null;
-        }
-
-        const containerEl = document.getElementById(recaptchaContainerId);
-        if (!containerEl) {
-          return { success: false, message: 'reCAPTCHA container not found. Please try again.' };
-        }
-
-        const verifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
-          size: 'invisible',
-        });
-        recaptchaVerifierRef.current = verifier;
-
-        const confirmationResult = await signInWithPhoneNumber(auth, phone.trim(), verifier);
-        confirmationResultRef.current = confirmationResult;
-        return {
-          success: true,
-          message: `Verification SMS sent to ${phone.trim()}.`,
-        };
-      } catch (err: any) {
-        if (recaptchaVerifierRef.current) {
-          try {
-            recaptchaVerifierRef.current.clear();
-          } catch {
-            // ignore
-          }
-          recaptchaVerifierRef.current = null;
-        }
-        return { success: false, message: mapFirebaseError(err) };
-      }
-    },
-    []
-  );
-
-  // 5. Phone OTP Verify
-  const verifyOtp = useCallback(async (code: string): Promise<AuthActionResult> => {
-    if (!confirmationResultRef.current) {
-      return { success: false, message: 'No pending OTP session. Please request a new code.' };
-    }
-    try {
-      const cred = await confirmationResultRef.current.confirm(code.trim());
-      setFirebaseUser(cred.user);
-      setUser(toUserProfile(cred.user));
-      confirmationResultRef.current = null;
-      return { success: true, message: 'Phone number verified successfully!' };
-    } catch (err: any) {
-      return { success: false, message: mapFirebaseError(err) };
-    }
-  }, []);
-
-  // 6. Google OAuth Sign-In
+  // 4. Google OAuth Sign-In
   const loginWithGoogle = useCallback(async (): Promise<AuthActionResult> => {
     if (!auth) return { success: false, message: getFirebaseDiagnosticMessage() };
     try {
@@ -462,7 +386,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         console.warn('[VeriMerge] Sign out notice:', e);
       }
     }
-    confirmationResultRef.current = null;
     setFirebaseUser(null);
     setUser(null);
   }, []);
@@ -479,8 +402,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         signup,
         resendVerificationEmail,
         resetPassword,
-        requestOtp,
-        verifyOtp,
         loginWithGoogle,
         loginWithGithub,
         continueAsGuest,
