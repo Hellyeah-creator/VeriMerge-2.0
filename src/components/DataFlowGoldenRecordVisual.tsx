@@ -334,32 +334,29 @@ export default function DataFlowGoldenRecordVisual({
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-[#F4512A]/20 to-transparent rounded-bl-full pointer-events-none" />
 
               {/* Top Card Header */}
-              <div className={`flex items-center justify-between pb-3 mb-3 border-b ${
+              <div className={`flex items-center justify-between gap-2 pb-3 mb-3 border-b ${
                 isLight ? 'border-[#F4512A]/15' : 'border-white/10'
               }`}>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#F4512A] text-white flex items-center justify-center shadow-md shadow-[#F4512A]/30">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#F4512A] text-white flex items-center justify-center shadow-md shadow-[#F4512A]/30 shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h4 className={`text-sm font-extrabold uppercase tracking-tight flex items-center gap-1.5 ${
+                  <div className="min-w-0">
+                    <h4 className={`text-sm font-extrabold uppercase tracking-tight ${
                       isLight ? 'text-stone-950' : 'text-white'
                     }`}>
-                      <span>Golden Record</span>
-                      <span className={`text-[10px] font-mono font-normal ${isLight ? 'text-amber-800' : 'text-amber-400'}`}>#GR-89412</span>
+                      Golden Record
                     </h4>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                      <Lock className="w-2.5 h-2.5" />
-                      Sealed with Cryptographic Hash
+                      <Lock className="w-2.5 h-2.5 shrink-0" />
+                      <span className="truncate">Sealed with Cryptographic Hash</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-xs font-mono font-extrabold text-[#F4512A] bg-[#F4512A]/15 border border-[#F4512A]/30 px-2 py-0.5 rounded-md">
-                    99.8% Match
-                  </span>
-                </div>
+                <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[11px] sm:text-xs font-mono font-extrabold text-[#F4512A] bg-[#F4512A]/15 border border-[#F4512A]/30 px-2.5 py-1 rounded-md">
+                  99.8% Match
+                </span>
               </div>
 
               {/* Synthesized Master Fields */}
